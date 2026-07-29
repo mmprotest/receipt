@@ -51,7 +51,7 @@ Repository = "https://github.com/mmprotest/receipt"
 
 [dependency-groups]
 dev = [
-    "mypy>=1.14,<2",
+    "mypy>=2.3.0,<3",
     "pytest>=8.3,<9",
     "ruff>=0.9,<1",
 ]
