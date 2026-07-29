@@ -1,0 +1,14 @@
+Captured on Windows with benchmarks/demos/assertion-removal.ps1 on 2026-07-29.
+
+Receipt benchmark demo: Assertion removed
+Fixture repositories are temporary and Apache-2.0 licensed.
+=== assertion-removed: Assertion removed ===
+Initialised and committed the fixture repository.
+receipt start -> CAPTURED (exit 0)
+Applied replace_text: tests/test_behavior.py
+receipt verify -> FAIL (exit 1)
+receipt show -> CURRENT (exit 0)
+Expected/current behaviour agreement: YES
+Observed signal: blocking
+Elapsed: 8.566s
+

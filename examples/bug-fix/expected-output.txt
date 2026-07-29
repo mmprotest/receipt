@@ -1,0 +1,10 @@
+$ receipt start --claim "Fix expired token refresh" --check python --check-arg=check.py --before fail --after pass --yes
+BASELINE: CAPTURED
+$ python -B apply_change.py
+CHANGE: refresh-expired -> refresh-valid
+$ receipt verify --yes
+RECEIPT: PASS
+$ receipt show
+RECEIPT: CURRENT
+$ receipt clean --all --yes
+RECEIPT DATA: CLEANED

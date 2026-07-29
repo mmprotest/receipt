@@ -1,0 +1,1 @@
+"""Receipt test support package."""

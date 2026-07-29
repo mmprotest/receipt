@@ -1,0 +1,19 @@
+
+ Usage: receipt show [OPTIONS]
+
+ Validate and show a final receipt, checking freshness by default.
+
+┌─ Options ───────────────────────────────────────────────────────────────────────────────────────┐
+│ --run                              <str>  Exact immutable receipt run ID.                       │
+│ --json                                    Emit one receipt-cli-output-v1 envelope containing    │
+│                                           the receipt.                                          │
+│ --markdown                                Emit a Markdown receipt summary.                      │
+│ --verbose             --compact           Show full local evidence details or the compact       │
+│                                           default.                                              │
+│                                           [default: compact]                                    │
+│ --quiet                                   Print only freshness on stdout.                       │
+│ --no-state-check                          DANGEROUS: display without comparing the current      │
+│                                           working tree.                                         │
+│ --help            -h                      Show this message and exit.                           │
+└─────────────────────────────────────────────────────────────────────────────────────────────────┘
+

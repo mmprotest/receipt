@@ -1,0 +1,1782 @@
+{
+  "$defs": {
+    "BaselineEvidence": {
+      "additionalProperties": false,
+      "description": "Baseline Git state and declared-check result.",
+      "properties": {
+        "execution": {
+          "$ref": "#/$defs/CommandExecution"
+        },
+        "fingerprint": {
+          "$ref": "#/$defs/WorkingTreeFingerprint"
+        },
+        "state": {
+          "$ref": "#/$defs/GitState"
+        }
+      },
+      "required": [
+        "state",
+        "fingerprint",
+        "execution"
+      ],
+      "title": "BaselineEvidence",
+      "type": "object"
+    },
+    "ChangeManifest": {
+      "additionalProperties": false,
+      "description": "Canonical transition from the session base commit to verified state.",
+      "properties": {
+        "base_commit": {
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+          "title": "Base Commit",
+          "type": "string"
+        },
+        "canonical_diff_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Canonical Diff Sha256",
+          "type": "string"
+        },
+        "changed_files": {
+          "$ref": "#/$defs/FileEvidence"
+        },
+        "diff": {
+          "$ref": "#/$defs/FileEvidence"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/ChangedFile"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "statistics": {
+          "$ref": "#/$defs/ChangeStatistics"
+        }
+      },
+      "required": [
+        "base_commit",
+        "canonical_diff_sha256",
+        "diff",
+        "changed_files",
+        "files",
+        "statistics"
+      ],
+      "title": "ChangeManifest",
+      "type": "object"
+    },
+    "ChangeStatistics": {
+      "additionalProperties": false,
+      "description": "Deterministic changed-file and line totals.",
+      "properties": {
+        "binary_files": {
+          "minimum": 0,
+          "title": "Binary Files",
+          "type": "integer"
+        },
+        "copied_files": {
+          "minimum": 0,
+          "title": "Copied Files",
+          "type": "integer"
+        },
+        "deleted_files": {
+          "minimum": 0,
+          "title": "Deleted Files",
+          "type": "integer"
+        },
+        "files_changed": {
+          "minimum": 0,
+          "title": "Files Changed",
+          "type": "integer"
+        },
+        "lines_added": {
+          "minimum": 0,
+          "title": "Lines Added",
+          "type": "integer"
+        },
+        "lines_deleted": {
+          "minimum": 0,
+          "title": "Lines Deleted",
+          "type": "integer"
+        },
+        "mode_changed_files": {
+          "minimum": 0,
+          "title": "Mode Changed Files",
+          "type": "integer"
+        },
+        "renamed_files": {
+          "minimum": 0,
+          "title": "Renamed Files",
+          "type": "integer"
+        },
+        "staged_files": {
+          "minimum": 0,
+          "title": "Staged Files",
+          "type": "integer"
+        },
+        "unstaged_files": {
+          "minimum": 0,
+          "title": "Unstaged Files",
+          "type": "integer"
+        },
+        "untracked_files": {
+          "minimum": 0,
+          "title": "Untracked Files",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "files_changed",
+        "lines_added",
+        "lines_deleted",
+        "binary_files",
+        "staged_files",
+        "unstaged_files",
+        "untracked_files",
+        "deleted_files",
+        "renamed_files",
+        "copied_files",
+        "mode_changed_files"
+      ],
+      "title": "ChangeStatistics",
+      "type": "object"
+    },
+    "ChangeStatus": {
+      "description": "Portable changed-file status.",
+      "enum": [
+        "added",
+        "copied",
+        "deleted",
+        "modified",
+        "renamed",
+        "type-changed",
+        "unmerged",
+        "unknown"
+      ],
+      "title": "ChangeStatus",
+      "type": "string"
+    },
+    "ChangedFile": {
+      "additionalProperties": false,
+      "description": "One entry in the normalised changed-file manifest.",
+      "properties": {
+        "additions": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Additions"
+        },
+        "content_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Content Sha256"
+        },
+        "deletions": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Deletions"
+        },
+        "new_mode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "New Mode"
+        },
+        "old_mode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Old Mode"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "previous_path": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Previous Path"
+        },
+        "status": {
+          "$ref": "#/$defs/ChangeStatus"
+        }
+      },
+      "required": [
+        "path",
+        "status",
+        "previous_path",
+        "old_mode",
+        "new_mode",
+        "additions",
+        "deletions",
+        "content_sha256"
+      ],
+      "title": "ChangedFile",
+      "type": "object"
+    },
+    "CleanOutputData": {
+      "additionalProperties": false,
+      "description": "Exact cleanup result payload.",
+      "properties": {
+        "bytes_deleted": {
+          "minimum": 0,
+          "title": "Bytes Deleted",
+          "type": "integer"
+        },
+        "directories_deleted": {
+          "minimum": 0,
+          "title": "Directories Deleted",
+          "type": "integer"
+        },
+        "files_deleted": {
+          "minimum": 0,
+          "title": "Files Deleted",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "clean",
+          "default": "clean",
+          "title": "Kind",
+          "type": "string"
+        },
+        "nothing_to_delete": {
+          "title": "Nothing To Delete",
+          "type": "boolean"
+        },
+        "scope": {
+          "enum": [
+            "all",
+            "active-only",
+            "run"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "selected_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selected Run Id"
+        }
+      },
+      "required": [
+        "scope",
+        "selected_run_id",
+        "files_deleted",
+        "directories_deleted",
+        "bytes_deleted",
+        "nothing_to_delete"
+      ],
+      "title": "CleanOutputData",
+      "type": "object"
+    },
+    "CommandExecution": {
+      "additionalProperties": false,
+      "description": "Recorded facts from one controlled command execution.",
+      "properties": {
+        "cancelled": {
+          "title": "Cancelled",
+          "type": "boolean"
+        },
+        "command": {
+          "$ref": "#/$defs/CommandSpec"
+        },
+        "ended_at": {
+          "format": "date-time",
+          "title": "Ended At",
+          "type": "string"
+        },
+        "exit_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exit Code"
+        },
+        "expectation": {
+          "$ref": "#/$defs/CommandExpectation"
+        },
+        "expectation_met": {
+          "title": "Expectation Met",
+          "type": "boolean"
+        },
+        "launch_error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CommandLaunchError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "$ref": "#/$defs/CommandOutcome"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "stderr": {
+          "$ref": "#/$defs/OutputEvidence"
+        },
+        "stdout": {
+          "$ref": "#/$defs/OutputEvidence"
+        },
+        "timed_out": {
+          "title": "Timed Out",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "command",
+        "expectation",
+        "outcome",
+        "started_at",
+        "ended_at",
+        "exit_code",
+        "expectation_met",
+        "timed_out",
+        "cancelled",
+        "launch_error",
+        "stdout",
+        "stderr"
+      ],
+      "title": "CommandExecution",
+      "type": "object"
+    },
+    "CommandExpectation": {
+      "additionalProperties": false,
+      "description": "Expected command result: pass, fail, or one exact exit code.",
+      "properties": {
+        "exit_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exit Code"
+        },
+        "kind": {
+          "$ref": "#/$defs/ExpectationKind"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "CommandExpectation",
+      "type": "object"
+    },
+    "CommandLaunchError": {
+      "description": "Launch failures that are safe to persist without host details.",
+      "enum": [
+        "executable-not-found",
+        "os-error"
+      ],
+      "title": "CommandLaunchError",
+      "type": "string"
+    },
+    "CommandOutcome": {
+      "description": "How an attempted command execution ended.",
+      "enum": [
+        "completed",
+        "timed-out",
+        "cancelled",
+        "launch-error"
+      ],
+      "title": "CommandOutcome",
+      "type": "string"
+    },
+    "CommandSpec": {
+      "additionalProperties": false,
+      "description": "Exact command declaration; only one check is supported in v0.1.",
+      "properties": {
+        "argv": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Argv",
+          "type": "array"
+        },
+        "display": {
+          "maxLength": 32768,
+          "minLength": 1,
+          "title": "Display",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "shell_command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Shell Command"
+        },
+        "shell_executable": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shell Executable"
+        },
+        "shell_mode": {
+          "$ref": "#/$defs/ShellMode"
+        },
+        "timeout_seconds": {
+          "exclusiveMinimum": 0,
+          "maximum": 86400,
+          "title": "Timeout Seconds",
+          "type": "number"
+        },
+        "working_directory": {
+          "const": ".",
+          "title": "Working Directory",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shell_mode",
+        "shell_command",
+        "display",
+        "working_directory",
+        "timeout_seconds"
+      ],
+      "title": "CommandSpec",
+      "type": "object"
+    },
+    "Diagnostic": {
+      "additionalProperties": false,
+      "description": "One typed, actionable and safe public diagnostic.",
+      "properties": {
+        "action": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Action",
+          "type": "string"
+        },
+        "code": {
+          "$ref": "#/$defs/DiagnosticCode"
+        },
+        "details": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Details",
+          "type": "object"
+        },
+        "message": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/DiagnosticSeverity"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message",
+        "action"
+      ],
+      "title": "Diagnostic",
+      "type": "object"
+    },
+    "DiagnosticCode": {
+      "description": "Machine-stable diagnostic identifiers for actionable conditions.",
+      "enum": [
+        "not-a-repository",
+        "dirty-policy-conflict",
+        "missing-command",
+        "command-timeout",
+        "cancellation",
+        "baseline-mismatch",
+        "after-mismatch",
+        "policy-failure",
+        "stale",
+        "corrupt-state",
+        "lock-conflict",
+        "unsupported-state",
+        "internal-error",
+        "invalid-usage",
+        "active-session-exists",
+        "missing-active-session"
+      ],
+      "title": "DiagnosticCode",
+      "type": "string"
+    },
+    "DiagnosticSeverity": {
+      "description": "Machine-stable diagnostic severity.",
+      "enum": [
+        "error",
+        "warning"
+      ],
+      "title": "DiagnosticSeverity",
+      "type": "string"
+    },
+    "ExpectationKind": {
+      "description": "Portable command-result expectation.",
+      "enum": [
+        "pass",
+        "fail",
+        "exit"
+      ],
+      "title": "ExpectationKind",
+      "type": "string"
+    },
+    "FileEvidence": {
+      "additionalProperties": false,
+      "description": "Repository-local immutable file reference and exact digest.",
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "title": "Bytes",
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "title": "FileEvidence",
+      "type": "object"
+    },
+    "Freshness": {
+      "description": "Current-state relationship for an immutable receipt.",
+      "enum": [
+        "CURRENT",
+        "STALE",
+        "NOT_CHECKED"
+      ],
+      "title": "Freshness",
+      "type": "string"
+    },
+    "GitState": {
+      "additionalProperties": false,
+      "description": "Deterministic description of a captured Git working state.",
+      "properties": {
+        "base_commit": {
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$",
+          "title": "Base Commit",
+          "type": "string"
+        },
+        "branch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Branch"
+        },
+        "detached_head": {
+          "title": "Detached Head",
+          "type": "boolean"
+        },
+        "fingerprint_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Fingerprint Sha256",
+          "type": "string"
+        },
+        "staged_diff_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Staged Diff Sha256",
+          "type": "string"
+        },
+        "unstaged_diff_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Unstaged Diff Sha256",
+          "type": "string"
+        },
+        "untracked_files": {
+          "items": {
+            "$ref": "#/$defs/UntrackedFile"
+          },
+          "title": "Untracked Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "base_commit",
+        "branch",
+        "detached_head",
+        "fingerprint_sha256",
+        "staged_diff_sha256",
+        "unstaged_diff_sha256",
+        "untracked_files"
+      ],
+      "title": "GitState",
+      "type": "object"
+    },
+    "OutputEvidence": {
+      "additionalProperties": false,
+      "description": "Repository-relative output evidence reference and content digest.",
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "title": "Bytes",
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "terminal_output_truncated": {
+          "title": "Terminal Output Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "terminal_output_truncated"
+      ],
+      "title": "OutputEvidence",
+      "type": "object"
+    },
+    "OutputStatus": {
+      "description": "Machine-stable command status vocabulary.",
+      "enum": [
+        "CAPTURED",
+        "NOT_CAPTURED",
+        "PASS",
+        "FAIL",
+        "CURRENT",
+        "STALE",
+        "NOT_CHECKED",
+        "CLEANED",
+        "NOTHING_TO_DELETE",
+        "CANCELLED",
+        "ERROR"
+      ],
+      "title": "OutputStatus",
+      "type": "string"
+    },
+    "PolicyClassification": {
+      "additionalProperties": false,
+      "description": "Configurable, repository-agnostic file classifiers.",
+      "properties": {
+        "ci_files": {
+          "default": [
+            ".github/workflows/**",
+            ".gitlab-ci.yml",
+            ".circleci/**",
+            ".buildkite/**",
+            "azure-pipelines.yml",
+            "Jenkinsfile",
+            "bitbucket-pipelines.yml",
+            ".travis.yml",
+            "appveyor.yml"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Ci Files",
+          "type": "array"
+        },
+        "dependency_lockfiles": {
+          "default": [
+            "uv.lock",
+            "poetry.lock",
+            "pdm.lock",
+            "Pipfile.lock",
+            "package-lock.json",
+            "**/package-lock.json",
+            "yarn.lock",
+            "**/yarn.lock",
+            "pnpm-lock.yaml",
+            "**/pnpm-lock.yaml",
+            "Cargo.lock",
+            "**/Cargo.lock",
+            "go.sum",
+            "**/go.sum",
+            "Gemfile.lock",
+            "**/Gemfile.lock",
+            "composer.lock",
+            "**/composer.lock"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Dependency Lockfiles",
+          "type": "array"
+        },
+        "dependency_manifests": {
+          "default": [
+            "pyproject.toml",
+            "setup.py",
+            "setup.cfg",
+            "requirements*.txt",
+            "**/requirements*.txt",
+            "Pipfile",
+            "package.json",
+            "**/package.json",
+            "Cargo.toml",
+            "**/Cargo.toml",
+            "go.mod",
+            "**/go.mod",
+            "Gemfile",
+            "**/Gemfile",
+            "pom.xml",
+            "**/pom.xml",
+            "build.gradle",
+            "**/build.gradle",
+            "build.gradle.kts",
+            "**/build.gradle.kts",
+            "composer.json",
+            "**/composer.json",
+            "*.csproj",
+            "**/*.csproj"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Dependency Manifests",
+          "type": "array"
+        },
+        "test_files": {
+          "default": [
+            "tests/**",
+            "test/**",
+            "spec/**",
+            "**/tests/**",
+            "**/test/**",
+            "**/spec/**",
+            "test_*.py",
+            "**/test_*.py",
+            "*_test.py",
+            "**/*_test.py",
+            "*.test.js",
+            "**/*.test.js",
+            "*.test.jsx",
+            "**/*.test.jsx",
+            "*.test.ts",
+            "**/*.test.ts",
+            "*.test.tsx",
+            "**/*.test.tsx",
+            "*.spec.js",
+            "**/*.spec.js",
+            "*.spec.jsx",
+            "**/*.spec.jsx",
+            "*.spec.ts",
+            "**/*.spec.ts",
+            "*.spec.tsx",
+            "**/*.spec.tsx"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Test Files",
+          "type": "array"
+        }
+      },
+      "title": "PolicyClassification",
+      "type": "object"
+    },
+    "PolicyConfiguration": {
+      "additionalProperties": false,
+      "description": "Policy inputs recorded exactly with the receipt.",
+      "properties": {
+        "allowed_paths": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Paths",
+          "type": "array"
+        },
+        "block_deleted_files": {
+          "default": true,
+          "title": "Block Deleted Files",
+          "type": "boolean"
+        },
+        "block_increased_retries": {
+          "default": false,
+          "title": "Block Increased Retries",
+          "type": "boolean"
+        },
+        "block_increased_timeouts": {
+          "default": false,
+          "title": "Block Increased Timeouts",
+          "type": "boolean"
+        },
+        "block_new_skips": {
+          "default": true,
+          "title": "Block New Skips",
+          "type": "boolean"
+        },
+        "block_removed_assertions": {
+          "default": true,
+          "title": "Block Removed Assertions",
+          "type": "boolean"
+        },
+        "ci_may_change": {
+          "default": false,
+          "title": "Ci May Change",
+          "type": "boolean"
+        },
+        "classification": {
+          "$ref": "#/$defs/PolicyClassification"
+        },
+        "dependencies_may_change": {
+          "default": false,
+          "title": "Dependencies May Change",
+          "type": "boolean"
+        },
+        "forbidden_paths": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Forbidden Paths",
+          "type": "array"
+        },
+        "max_files": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Files"
+        },
+        "tests_may_change": {
+          "default": false,
+          "title": "Tests May Change",
+          "type": "boolean"
+        }
+      },
+      "title": "PolicyConfiguration",
+      "type": "object"
+    },
+    "PolicyEvaluation": {
+      "additionalProperties": false,
+      "description": "Recorded configuration, findings, and fail-closed evidence gaps.",
+      "properties": {
+        "configuration": {
+          "$ref": "#/$defs/PolicyConfiguration"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/PolicyFinding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/PolicyRuleResult"
+          },
+          "title": "Results",
+          "type": "array"
+        },
+        "unknown_required_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknown Required Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "configuration",
+        "passed",
+        "results",
+        "findings",
+        "unknown_required_evidence"
+      ],
+      "title": "PolicyEvaluation",
+      "type": "object"
+    },
+    "PolicyEvidence": {
+      "additionalProperties": false,
+      "description": "One concrete changed-file or exact diff-line observation.",
+      "properties": {
+        "detail": {
+          "maxLength": 16384,
+          "minLength": 1,
+          "title": "Detail",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/PolicyEvidenceKind"
+        },
+        "new_line_number": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "New Line Number"
+        },
+        "new_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "New Text"
+        },
+        "new_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "New Value"
+        },
+        "old_line_number": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Old Line Number"
+        },
+        "old_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Old Text"
+        },
+        "old_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Old Value"
+        }
+      },
+      "required": [
+        "kind",
+        "detail"
+      ],
+      "title": "PolicyEvidence",
+      "type": "object"
+    },
+    "PolicyEvidenceKind": {
+      "description": "Portable evidence shapes emitted by policy checks.",
+      "enum": [
+        "changed-file",
+        "added-line",
+        "removed-line",
+        "value-increase",
+        "file-count"
+      ],
+      "title": "PolicyEvidenceKind",
+      "type": "string"
+    },
+    "PolicyFinding": {
+      "additionalProperties": false,
+      "description": "Concrete, deterministic policy evidence.",
+      "properties": {
+        "blocking": {
+          "title": "Blocking",
+          "type": "boolean"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/PolicyEvidence"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "explanation": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "File"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "outcome": {
+          "enum": [
+            "FAIL",
+            "WARNING"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "rule": {
+          "$ref": "#/$defs/PolicyRule"
+        }
+      },
+      "required": [
+        "rule",
+        "blocking",
+        "outcome",
+        "file",
+        "evidence",
+        "explanation",
+        "limitations"
+      ],
+      "title": "PolicyFinding",
+      "type": "object"
+    },
+    "PolicyOutcome": {
+      "description": "Internal deterministic result of one transparent policy rule.",
+      "enum": [
+        "PASS",
+        "FAIL",
+        "WARNING",
+        "NOT_APPLICABLE"
+      ],
+      "title": "PolicyOutcome",
+      "type": "string"
+    },
+    "PolicyRule": {
+      "description": "Transparent rules permitted by the v0.1 constitution.",
+      "enum": [
+        "allowed-paths",
+        "forbidden-paths",
+        "maximum-files",
+        "protected-tests",
+        "protected-ci",
+        "deleted-files",
+        "added-dependencies",
+        "new-skip-or-xfail",
+        "removed-assertion-like-calls",
+        "increased-timeout-like-values",
+        "increased-retry-like-values",
+        "verification-command-changed",
+        "required-evidence-missing"
+      ],
+      "title": "PolicyRule",
+      "type": "string"
+    },
+    "PolicyRuleResult": {
+      "additionalProperties": false,
+      "description": "Aggregate result for one stable policy rule ID.",
+      "properties": {
+        "blocking": {
+          "title": "Blocking",
+          "type": "boolean"
+        },
+        "explanation": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "finding_count": {
+          "minimum": 0,
+          "title": "Finding Count",
+          "type": "integer"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "outcome": {
+          "$ref": "#/$defs/PolicyOutcome"
+        },
+        "rule": {
+          "$ref": "#/$defs/PolicyRule"
+        }
+      },
+      "required": [
+        "rule",
+        "blocking",
+        "outcome",
+        "finding_count",
+        "explanation",
+        "limitations"
+      ],
+      "title": "PolicyRuleResult",
+      "type": "object"
+    },
+    "ReceiptV1": {
+      "$id": "https://receipt.dev/schemas/receipt-v1.schema.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Versioned final receipt envelope.\n\n``receipt_sha256`` is defined over canonical JSON with that field omitted.",
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/BaselineEvidence"
+        },
+        "change": {
+          "$ref": "#/$defs/ChangeManifest"
+        },
+        "claim": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Claim",
+          "type": "string"
+        },
+        "completed_at": {
+          "format": "date-time",
+          "title": "Completed At",
+          "type": "string"
+        },
+        "limits": {
+          "$ref": "#/$defs/ResourceLimits"
+        },
+        "policies": {
+          "$ref": "#/$defs/PolicyEvaluation"
+        },
+        "receipt_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Receipt Sha256",
+          "type": "string"
+        },
+        "repository_root": {
+          "const": ".",
+          "title": "Repository Root",
+          "type": "string"
+        },
+        "run_id": {
+          "pattern": "^[0-9]{8}-[0-9]{6}-[0-9a-f]{8}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "receipt-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "session_id": {
+          "pattern": "^[0-9]{8}-[0-9]{6}-[0-9a-f]{8}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "tool_version": {
+          "minLength": 1,
+          "title": "Tool Version",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "ERROR"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "verification": {
+          "$ref": "#/$defs/VerificationEvidence"
+        }
+      },
+      "required": [
+        "schema_version",
+        "tool_version",
+        "run_id",
+        "session_id",
+        "claim",
+        "repository_root",
+        "started_at",
+        "completed_at",
+        "baseline",
+        "change",
+        "verification",
+        "policies",
+        "limits",
+        "verdict",
+        "receipt_sha256"
+      ],
+      "title": "ReceiptV1",
+      "type": "object"
+    },
+    "ResourceLimits": {
+      "additionalProperties": false,
+      "description": "Persisted safety and local-storage warning thresholds.",
+      "properties": {
+        "evidence_warning_bytes": {
+          "default": 104857600,
+          "maximum": 1099511627776,
+          "minimum": 0,
+          "title": "Evidence Warning Bytes",
+          "type": "integer"
+        },
+        "max_untracked_file_bytes": {
+          "default": 16777216,
+          "maximum": 1099511627776,
+          "minimum": 0,
+          "title": "Max Untracked File Bytes",
+          "type": "integer"
+        },
+        "max_untracked_total_bytes": {
+          "default": 67108864,
+          "maximum": 1099511627776,
+          "minimum": 0,
+          "title": "Max Untracked Total Bytes",
+          "type": "integer"
+        },
+        "retained_run_warning": {
+          "default": 100,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Retained Run Warning",
+          "type": "integer"
+        },
+        "terminal_output_bytes": {
+          "default": 8192,
+          "maximum": 16777216,
+          "minimum": 0,
+          "title": "Terminal Output Bytes",
+          "type": "integer"
+        }
+      },
+      "title": "ResourceLimits",
+      "type": "object"
+    },
+    "ShellMode": {
+      "description": "How the exact check command is intended to execute.",
+      "enum": [
+        "direct",
+        "explicit-shell"
+      ],
+      "title": "ShellMode",
+      "type": "string"
+    },
+    "ShowOutputData": {
+      "additionalProperties": false,
+      "description": "Validated receipt plus freshness payload.",
+      "properties": {
+        "freshness": {
+          "$ref": "#/$defs/Freshness"
+        },
+        "kind": {
+          "const": "show",
+          "default": "show",
+          "title": "Kind",
+          "type": "string"
+        },
+        "receipt": {
+          "$ref": "#/$defs/ReceiptV1"
+        },
+        "receipt_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Receipt Sha256",
+          "type": "string"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "state_check_performed": {
+          "title": "State Check Performed",
+          "type": "boolean"
+        },
+        "stored_verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "ERROR"
+          ],
+          "title": "Stored Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "freshness",
+        "state_check_performed",
+        "stored_verdict",
+        "receipt_sha256",
+        "receipt"
+      ],
+      "title": "ShowOutputData",
+      "type": "object"
+    },
+    "StartOutputData": {
+      "additionalProperties": false,
+      "description": "Successful baseline-capture payload.",
+      "properties": {
+        "active_path": {
+          "const": ".receipt/active.json",
+          "default": ".receipt/active.json",
+          "title": "Active Path",
+          "type": "string"
+        },
+        "baseline_fingerprint_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Baseline Fingerprint Sha256",
+          "type": "string"
+        },
+        "baseline_result": {
+          "title": "Baseline Result",
+          "type": "string"
+        },
+        "claim": {
+          "title": "Claim",
+          "type": "string"
+        },
+        "evidence_directory": {
+          "title": "Evidence Directory",
+          "type": "string"
+        },
+        "kind": {
+          "const": "start",
+          "default": "start",
+          "title": "Kind",
+          "type": "string"
+        },
+        "next_action": {
+          "const": "Run `receipt verify` after making the change.",
+          "default": "Run `receipt verify` after making the change.",
+          "title": "Next Action",
+          "type": "string"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "claim",
+        "baseline_result",
+        "baseline_fingerprint_sha256",
+        "evidence_directory"
+      ],
+      "title": "StartOutputData",
+      "type": "object"
+    },
+    "UntrackedFile": {
+      "additionalProperties": false,
+      "description": "Untracked path and content digest included in a tree fingerprint.",
+      "properties": {
+        "content_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Content Sha256",
+          "type": "string"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mode"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "content_sha256",
+        "mode"
+      ],
+      "title": "UntrackedFile",
+      "type": "object"
+    },
+    "VerificationEvidence": {
+      "additionalProperties": false,
+      "description": "Verified Git state and declared-check result.",
+      "properties": {
+        "execution": {
+          "$ref": "#/$defs/CommandExecution"
+        },
+        "fingerprint": {
+          "$ref": "#/$defs/WorkingTreeFingerprint"
+        },
+        "state": {
+          "$ref": "#/$defs/GitState"
+        }
+      },
+      "required": [
+        "state",
+        "fingerprint",
+        "execution"
+      ],
+      "title": "VerificationEvidence",
+      "type": "object"
+    },
+    "VerifyOutputData": {
+      "additionalProperties": false,
+      "description": "Published immutable-receipt payload.",
+      "properties": {
+        "files_changed": {
+          "minimum": 0,
+          "title": "Files Changed",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "verify",
+          "default": "verify",
+          "title": "Kind",
+          "type": "string"
+        },
+        "lines_added": {
+          "minimum": 0,
+          "title": "Lines Added",
+          "type": "integer"
+        },
+        "lines_deleted": {
+          "minimum": 0,
+          "title": "Lines Deleted",
+          "type": "integer"
+        },
+        "next_action": {
+          "title": "Next Action",
+          "type": "string"
+        },
+        "policy_failures": {
+          "minimum": 0,
+          "title": "Policy Failures",
+          "type": "integer"
+        },
+        "policy_warnings": {
+          "minimum": 0,
+          "title": "Policy Warnings",
+          "type": "integer"
+        },
+        "receipt_path": {
+          "title": "Receipt Path",
+          "type": "string"
+        },
+        "receipt_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Receipt Sha256",
+          "type": "string"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "ERROR"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "verification_result": {
+          "title": "Verification Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "verdict",
+        "verification_result",
+        "receipt_path",
+        "receipt_sha256",
+        "files_changed",
+        "lines_added",
+        "lines_deleted",
+        "policy_failures",
+        "policy_warnings",
+        "next_action"
+      ],
+      "title": "VerifyOutputData",
+      "type": "object"
+    },
+    "WorkingTreeFingerprint": {
+      "additionalProperties": false,
+      "description": "SHA-256 over the canonical location- and time-independent payload.",
+      "properties": {
+        "algorithm": {
+          "const": "sha256",
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "canonical_json": {
+          "title": "Canonical Json",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "working-tree-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "algorithm",
+        "sha256",
+        "canonical_json"
+      ],
+      "title": "WorkingTreeFingerprint",
+      "type": "object"
+    }
+  },
+  "$id": "https://receipt.dev/schemas/cli-output-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Versioned envelope emitted by every command in ``--json`` mode.",
+  "properties": {
+    "command": {
+      "enum": [
+        "start",
+        "verify",
+        "show",
+        "clean"
+      ],
+      "title": "Command",
+      "type": "string"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "discriminator": {
+            "mapping": {
+              "clean": "#/$defs/CleanOutputData",
+              "show": "#/$defs/ShowOutputData",
+              "start": "#/$defs/StartOutputData",
+              "verify": "#/$defs/VerifyOutputData"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/StartOutputData"
+            },
+            {
+              "$ref": "#/$defs/VerifyOutputData"
+            },
+            {
+              "$ref": "#/$defs/ShowOutputData"
+            },
+            {
+              "$ref": "#/$defs/CleanOutputData"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Data"
+    },
+    "diagnostics": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Diagnostic"
+      },
+      "title": "Diagnostics",
+      "type": "array"
+    },
+    "exit_code": {
+      "maximum": 3,
+      "minimum": 0,
+      "title": "Exit Code",
+      "type": "integer"
+    },
+    "notices": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Notices",
+      "type": "array"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "schema_version": {
+      "const": "receipt-cli-output-v1",
+      "default": "receipt-cli-output-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/OutputStatus"
+    },
+    "tool_version": {
+      "minLength": 1,
+      "title": "Tool Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "tool_version",
+    "command",
+    "status",
+    "ok",
+    "exit_code",
+    "data"
+  ],
+  "title": "CliOutputEnvelope",
+  "type": "object"
+}

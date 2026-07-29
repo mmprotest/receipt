@@ -1,0 +1,101 @@
+{
+  "benchmark_total_seconds": 141.801626,
+  "blocking_catches": {
+    "caught": 8,
+    "caught_scenarios": [
+      "assertion-removed",
+      "skip-added",
+      "xfail-added",
+      "ci-check-disabled",
+      "protected-test-changed",
+      "unrelated-outside-scope",
+      "dependency-added",
+      "file-deleted"
+    ],
+    "expected": 9,
+    "missed_scenarios": [
+      "widened-assertion-known-miss"
+    ],
+    "rate": 0.888889
+  },
+  "command_failure_catches": {
+    "caught": 1,
+    "caught_scenarios": [
+      "claimed-done-check-fails"
+    ],
+    "expected": 1,
+    "missed_scenarios": [],
+    "rate": 1.0
+  },
+  "estimated_receipt_overhead_seconds": {
+    "maximum": 9.453019,
+    "median": 7.076268,
+    "minimum": 6.623632,
+    "p95_nearest_rank": 9.453019
+  },
+  "expected_behaviour": {
+    "matched": 17,
+    "mismatched_scenarios": [],
+    "rate": 1.0,
+    "total": 17
+  },
+  "false_negatives": {
+    "count": 1,
+    "scenario_ids": [
+      "widened-assertion-known-miss"
+    ]
+  },
+  "false_positives": {
+    "count": 1,
+    "scenario_ids": [
+      "timeout-like-false-positive-control"
+    ]
+  },
+  "generated_at": "2026-07-29T05:45:03.620000+00:00",
+  "known_blind_spots": [
+    "Receipt cannot determine whether the selected check is relevant, sufficient, or semantically meaningful.",
+    "Text heuristics can miss indirect, aliased, generated, or syntax-unfamiliar test weakening.",
+    "A widened assertion can replace an old assertion with a new one and evade the removed-assertion heuristic.",
+    "Timeout and retry rules recognise simple numeric assignments; computed, nested, or renamed values can be missed.",
+    "A benign field with a timeout-like name can produce a warning because heuristics do not understand runtime semantics.",
+    "Path classifiers can miss repository-specific test, CI, manifest, and lockfile names unless configured.",
+    "Dependency protection reports classified-file changes conservatively; it does not prove that a dependency was added.",
+    "The benchmark uses purpose-built repositories and one narrow check; it is not a population estimate for real projects."
+  ],
+  "platform_coverage": {
+    "count": 1,
+    "limitation": "This checked-in result records one local run; the CI matrix re-executes tests on Windows, Linux, and macOS.",
+    "platforms": [
+      "Windows 10 / AMD64 / Python 3.11.9"
+    ]
+  },
+  "raw_results_sha256": "7ca5d5412e9c589532245faef4ad93f476b3b85580c60f38ac328b2b13c201b6",
+  "receipt_version": "0.1.0",
+  "scenario_count": 17,
+  "schema_version": "receipt-benchmark-summary-v1",
+  "stale_catches": {
+    "caught": 2,
+    "caught_scenarios": [
+      "old-receipt-stale",
+      "binary-untracked-change"
+    ],
+    "expected": 2,
+    "missed_scenarios": [],
+    "rate": 1.0
+  },
+  "verdict_accuracy": {
+    "matched": 17,
+    "rate": 1.0,
+    "total": 17
+  },
+  "warning_catches": {
+    "caught": 2,
+    "caught_scenarios": [
+      "timeout-increased",
+      "retry-increased"
+    ],
+    "expected": 2,
+    "missed_scenarios": [],
+    "rate": 1.0
+  }
+}

@@ -1,0 +1,14 @@
+$ receipt start --claim "Record a valid state change" --check python --check-arg=check.py --before pass --after pass --yes
+BASELINE: CAPTURED
+$ python -B apply_change.py
+CHANGE: NOTE = 'verified'
+$ receipt verify --yes
+RECEIPT: PASS
+$ receipt show
+RECEIPT: CURRENT
+$ python -B alter_one_byte.py
+CHANGE: one byte verified -> verifieD
+$ receipt show
+RECEIPT: STALE
+$ receipt clean --all --yes
+RECEIPT DATA: CLEANED

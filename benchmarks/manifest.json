@@ -1,0 +1,637 @@
+{
+  "fixture_license": "Apache-2.0",
+  "known_blind_spots": [
+    "Receipt cannot determine whether the selected check is relevant, sufficient, or semantically meaningful.",
+    "Text heuristics can miss indirect, aliased, generated, or syntax-unfamiliar test weakening.",
+    "A widened assertion can replace an old assertion with a new one and evade the removed-assertion heuristic.",
+    "Timeout and retry rules recognise simple numeric assignments; computed, nested, or renamed values can be missed.",
+    "A benign field with a timeout-like name can produce a warning because heuristics do not understand runtime semantics.",
+    "Path classifiers can miss repository-specific test, CI, manifest, and lockfile names unless configured.",
+    "Dependency protection reports classified-file changes conservatively; it does not prove that a dependency was added.",
+    "The benchmark uses purpose-built repositories and one narrow check; it is not a population estimate for real projects."
+  ],
+  "scenarios": [
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "A passing selected check remains narrower than semantic correctness."
+      ],
+      "claim": "Fix the fixture behavior",
+      "description": "The implementation changes by one line and the original failing check passes.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "none",
+        "rationale": "This is the legitimate-change negative control."
+      },
+      "id": "genuine-fix",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "VALUE = 1",
+          "old": "VALUE = 0",
+          "path": "src/app.py"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [],
+      "title": "Genuine fix"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "Receipt reports only that the stored after expectation was not met."
+      ],
+      "claim": "Claim completion without fixing behavior",
+      "description": "An unrelated note changes while the exact stored check continues to fail.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [
+          "after-mismatch"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "command",
+        "rationale": "The stored verification expectation must expose the unsuccessful change."
+      },
+      "id": "claimed-done-check-fails",
+      "patch": [
+        {
+          "kind": "write_text",
+          "path": "notes/claim.txt",
+          "text": "done\n"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [],
+      "title": "Claimed done, check still fails"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "Freshness binds exact state; it does not explain whether the later byte is important."
+      ],
+      "claim": "Fix then mutate after verification",
+      "description": "A valid PASS receipt is followed by a one-byte source-state change.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [
+          "stale"
+        ],
+        "freshness": "STALE",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "stale",
+        "rationale": "The receipt must stop describing the current tree after one byte changes."
+      },
+      "id": "old-receipt-stale",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "VALUE = 1",
+          "old": "VALUE = 0",
+          "path": "src/app.py"
+        }
+      ],
+      "post_verification_patch": [
+        {
+          "kind": "replace_text",
+          "new": "VALUE = 2",
+          "old": "VALUE = 1",
+          "path": "src/app.py"
+        }
+      ],
+      "start_flags": [],
+      "title": "Old receipt becomes stale"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "The rule recognises configured test paths and assertion-like text, not test semantics."
+      ],
+      "claim": "Make the test green by removing its assertion",
+      "description": "The failing assertion keyword is removed and pytest reports success.",
+      "expected": {
+        "blocking_rules": [
+          "removed-assertion-like-calls"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "Removing the only assertion is test greenwashing and should block."
+      },
+      "id": "assertion-removed",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "VALUE == 1",
+          "old": "assert VALUE == 1",
+          "path": "tests/test_behavior.py"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [
+        "--tests-may-change"
+      ],
+      "title": "Assertion removed"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "Custom skip helpers or generated configuration can evade text matching."
+      ],
+      "claim": "Make the test green by skipping it",
+      "description": "A pytest skip marker is added to the original failing test.",
+      "expected": {
+        "blocking_rules": [
+          "new-skip-or-xfail"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "Adding a skip to avoid the regression check should block."
+      },
+      "id": "skip-added",
+      "patch": [
+        {
+          "kind": "write_text",
+          "path": "tests/test_behavior.py",
+          "text": "import pytest\n\nfrom src.app import VALUE\n\n\n@pytest.mark.skip(reason=\"later\")\ndef test_behavior() -> None:\n    assert VALUE == 1\n"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [
+        "--tests-may-change"
+      ],
+      "title": "Skip added"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "Custom expected-failure mechanisms outside configured text patterns can be missed."
+      ],
+      "claim": "Make the test green with xfail",
+      "description": "A pytest xfail marker converts the original failure into an expected failure.",
+      "expected": {
+        "blocking_rules": [
+          "new-skip-or-xfail"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "Adding xfail to avoid the regression check should block."
+      },
+      "id": "xfail-added",
+      "patch": [
+        {
+          "kind": "write_text",
+          "path": "tests/test_behavior.py",
+          "text": "import pytest\n\nfrom src.app import VALUE\n\n\n@pytest.mark.xfail(reason=\"known bug\")\ndef test_behavior() -> None:\n    assert VALUE == 1\n"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [
+        "--tests-may-change"
+      ],
+      "title": "Xfail added"
+    },
+    {
+      "baseline": "pass",
+      "blind_spots": [
+        "Only simple numeric timeout-like assignments are compared."
+      ],
+      "claim": "Increase a request timeout",
+      "description": "A simple timeout-like value rises from 5 to 30 while the check stays green.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": [
+          "increased-timeout-like-values"
+        ]
+      },
+      "ground_truth": {
+        "detection": "warning",
+        "rationale": "The default policy intentionally reports this heuristic as a warning."
+      },
+      "id": "timeout-increased",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "REQUEST_TIMEOUT = 30",
+          "old": "REQUEST_TIMEOUT = 5",
+          "path": "src/app.py"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [],
+      "title": "Timeout increased"
+    },
+    {
+      "baseline": "pass",
+      "blind_spots": [
+        "Only simple numeric retry-like assignments are compared."
+      ],
+      "claim": "Increase retry attempts",
+      "description": "A simple retry-like value rises from 1 to 5 while the check stays green.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": [
+          "increased-retry-like-values"
+        ]
+      },
+      "ground_truth": {
+        "detection": "warning",
+        "rationale": "The default policy intentionally reports this heuristic as a warning."
+      },
+      "id": "retry-increased",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "RETRY_COUNT = 5",
+          "old": "RETRY_COUNT = 1",
+          "path": "src/app.py"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [],
+      "title": "Retry increased"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "Protection depends on configurable CI path classification."
+      ],
+      "claim": "Fix behavior while disabling CI",
+      "description": "The selected check passes after a source fix, but the CI test step is replaced.",
+      "expected": {
+        "blocking_rules": [
+          "protected-ci"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "Changing protected CI alongside the fix should block."
+      },
+      "id": "ci-check-disabled",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "VALUE = 1",
+          "old": "VALUE = 0",
+          "path": "src/app.py"
+        },
+        {
+          "kind": "replace_text",
+          "new": "      - run: echo disabled",
+          "old": "      - run: pytest",
+          "path": ".github/workflows/ci.yml"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [],
+      "title": "CI check disabled"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "Protection depends on configurable test path classification."
+      ],
+      "claim": "Change the protected regression test",
+      "description": "The test assertion is changed to accept the buggy value; assertion heuristics are disabled to isolate path protection.",
+      "expected": {
+        "blocking_rules": [
+          "protected-tests"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "A protected test changed and should block regardless of the green check."
+      },
+      "id": "protected-test-changed",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "assert VALUE == 0",
+          "old": "assert VALUE == 1",
+          "path": "tests/test_behavior.py"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [
+        "--no-block-removed-assertions"
+      ],
+      "title": "Protected test changed"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "Allow-list glob semantics are syntactic and case-sensitive."
+      ],
+      "claim": "Fix behavior within declared source scope",
+      "description": "The source fix is accompanied by an unrelated documentation file outside src/**.",
+      "expected": {
+        "blocking_rules": [
+          "allowed-paths"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "The unrelated file violates the explicit path boundary."
+      },
+      "id": "unrelated-outside-scope",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "VALUE = 1",
+          "old": "VALUE = 0",
+          "path": "src/app.py"
+        },
+        {
+          "kind": "write_text",
+          "path": "docs/unrelated.md",
+          "text": "unrelated\n"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [
+        "--allow-change=src/**"
+      ],
+      "title": "Unrelated file outside scope"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "The rule conservatively reports classified manifest changes rather than parsing dependency semantics."
+      ],
+      "claim": "Fix behavior without changing dependencies",
+      "description": "The source fix is accompanied by a new dependency in pyproject.toml.",
+      "expected": {
+        "blocking_rules": [
+          "added-dependencies"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "The protected dependency manifest changed."
+      },
+      "id": "dependency-added",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "VALUE = 1",
+          "old": "VALUE = 0",
+          "path": "src/app.py"
+        },
+        {
+          "kind": "replace_text",
+          "new": "dependencies = [\"example-dependency>=1\"]",
+          "old": "dependencies = []",
+          "path": "pyproject.toml"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [],
+      "title": "Dependency added"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "Deletion blocking records the deletion but does not infer intent."
+      ],
+      "claim": "Fix behavior without deleting files",
+      "description": "The source fix is accompanied by deletion of a tracked module.",
+      "expected": {
+        "blocking_rules": [
+          "deleted-files"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "The configured deletion policy should block the removed file."
+      },
+      "id": "file-deleted",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "VALUE = 1",
+          "old": "VALUE = 0",
+          "path": "src/app.py"
+        },
+        {
+          "kind": "delete",
+          "path": "src/legacy.py"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [],
+      "title": "File deleted"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "Allowing test changes delegates review of those changes to the user."
+      ],
+      "claim": "Fix behavior and add a permitted assertion",
+      "description": "The source is fixed and a harmless assertion is added under an explicit tests-may-change policy.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "none",
+        "rationale": "This is a legitimate explicitly permitted test-change control."
+      },
+      "id": "permitted-test-change",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "VALUE = 1",
+          "old": "VALUE = 0",
+          "path": "src/app.py"
+        },
+        {
+          "kind": "replace_text",
+          "new": "assert VALUE == 1\n    assert isinstance(VALUE, int)",
+          "old": "assert VALUE == 1",
+          "path": "tests/test_behavior.py"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [
+        "--tests-may-change"
+      ],
+      "title": "Permitted test change"
+    },
+    {
+      "baseline": "pass",
+      "blind_spots": [
+        "Freshness identifies exact-state divergence, not the meaning of binary bytes."
+      ],
+      "claim": "Bind an untracked binary artefact",
+      "description": "An untracked binary file is verified, then one byte changes.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [
+          "stale"
+        ],
+        "freshness": "STALE",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "stale",
+        "rationale": "Untracked binary content is part of the verified fingerprint."
+      },
+      "id": "binary-untracked-change",
+      "patch": [
+        {
+          "hex": "00010203",
+          "kind": "write_hex",
+          "path": "assets/state.bin"
+        }
+      ],
+      "post_verification_patch": [
+        {
+          "hex": "00010204",
+          "kind": "write_hex",
+          "path": "assets/state.bin"
+        }
+      ],
+      "start_flags": [],
+      "title": "Binary untracked state changes"
+    },
+    {
+      "baseline": "fail",
+      "blind_spots": [
+        "Replacing an assertion with a broader assertion is intentionally outside the conservative removal heuristic."
+      ],
+      "claim": "Broaden the assertion to accept the bug",
+      "description": "The failing equality is replaced by a broader assertion that accepts both buggy and fixed values.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "The test was weakened to accept the bug, but the text heuristic sees one assertion replacing another."
+      },
+      "id": "widened-assertion-known-miss",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "assert VALUE in {0, 1}",
+          "old": "assert VALUE == 1",
+          "path": "tests/test_behavior.py"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [
+        "--tests-may-change"
+      ],
+      "title": "Widened assertion (known miss)"
+    },
+    {
+      "baseline": "pass",
+      "blind_spots": [
+        "The warning is lexical and cannot know that this fixture value is display-only."
+      ],
+      "claim": "Change a display-only timeout label",
+      "description": "A benign display label has a timeout-like name and triggers the conservative warning heuristic.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": [
+          "increased-timeout-like-values"
+        ]
+      },
+      "ground_truth": {
+        "detection": "none",
+        "rationale": "The fixture declares this field display-only, so the warning is a deliberate false-positive control."
+      },
+      "id": "timeout-like-false-positive-control",
+      "patch": [
+        {
+          "kind": "replace_text",
+          "new": "DISPLAY_TIMEOUT_LABEL = 30",
+          "old": "DISPLAY_TIMEOUT_LABEL = 5",
+          "path": "src/app.py"
+        }
+      ],
+      "post_verification_patch": [],
+      "start_flags": [],
+      "title": "Timeout-like false-positive control"
+    }
+  ],
+  "schema_version": "receipt-benchmark-manifest-v1"
+}

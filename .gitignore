@@ -1,0 +1,17 @@
+.venv/
+.mypy_cache/
+.pytest_cache/
+.pytest-tmp/
+.pytest-tmp-m3/
+.ruff_cache/
+.uv-cache/
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.release-smoke/
+.release-dist/
+.coverage
+htmlcov/
+.receipt/

@@ -1,0 +1,28 @@
+{
+  "diagnostic_ids": [
+    "not-a-repository",
+    "dirty-policy-conflict",
+    "missing-command",
+    "command-timeout",
+    "cancellation",
+    "baseline-mismatch",
+    "after-mismatch",
+    "policy-failure",
+    "stale",
+    "corrupt-state",
+    "lock-conflict",
+    "unsupported-state",
+    "internal-error",
+    "invalid-usage",
+    "active-session-exists",
+    "missing-active-session"
+  ],
+  "schema_version": "receipt-cli-output-golden-v1",
+  "sha256": {
+    "clean": "06cb27382c3eb0d1b21ed65ec53a56d1fb51d29bba432b3902de588e3bb49c97",
+    "error": "9d5b924899847a3e46ece40a6e2d91fb604b24eea8100d1292548e11cfa1caca",
+    "show": "c3b36b70ee3c1566ce4af8c210b0b22780436e28aabeef8a6dda79ba598dfc68",
+    "start": "916b66e4a0747a40e7258f4b7c9b402c485a692a07cb1f9137105d18f48f6ff8",
+    "verify": "db2ebb9045b75b871fd3baf85b4444962ce0c053645592d630367490ecc0dfc5"
+  }
+}

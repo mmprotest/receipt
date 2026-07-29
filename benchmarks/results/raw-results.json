@@ -1,0 +1,1266 @@
+{
+  "generated_at": "2026-07-29T05:45:03.620000+00:00",
+  "known_blind_spots": [
+    "Receipt cannot determine whether the selected check is relevant, sufficient, or semantically meaningful.",
+    "Text heuristics can miss indirect, aliased, generated, or syntax-unfamiliar test weakening.",
+    "A widened assertion can replace an old assertion with a new one and evade the removed-assertion heuristic.",
+    "Timeout and retry rules recognise simple numeric assignments; computed, nested, or renamed values can be missed.",
+    "A benign field with a timeout-like name can produce a warning because heuristics do not understand runtime semantics.",
+    "Path classifiers can miss repository-specific test, CI, manifest, and lockfile names unless configured.",
+    "Dependency protection reports classified-file changes conservatively; it does not prove that a dependency was added.",
+    "The benchmark uses purpose-built repositories and one narrow check; it is not a population estimate for real projects."
+  ],
+  "manifest_sha256": "98e344d8ed890a0754b58eefa1308fd450373989356657ba12c4116c47485c94",
+  "platform": {
+    "machine": "AMD64",
+    "operating_system": "Windows",
+    "python": "3.11.9",
+    "release": "10"
+  },
+  "receipt_version": "0.1.0",
+  "runner_version": "1",
+  "scenarios": [
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [],
+        "detection": "none",
+        "diagnostic_codes": [],
+        "files_changed": 1,
+        "findings": [],
+        "freshness": "CURRENT",
+        "lines_added": 1,
+        "lines_deleted": 1,
+        "receipt_sha256": "1769513c0511916c7811a45ddfddb306942e215381971a9abfc0d22bea98ea7b",
+        "receipt_verdict": "PASS",
+        "run_id": "20260729-054247-c94bf4c6",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "A passing selected check remains narrower than semantic correctness."
+      ],
+      "description": "The implementation changes by one line and the original failing check passes.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "none",
+        "rationale": "This is the legitimate-change negative control."
+      },
+      "id": "genuine-fix",
+      "timings": {
+        "after_check_seconds": 0.207041,
+        "baseline_check_seconds": 0.221125,
+        "estimated_receipt_overhead_seconds": 6.700251,
+        "show_seconds": 0.714175,
+        "start_seconds": 2.047616,
+        "total_seconds": 7.790461,
+        "verify_seconds": 4.366626
+      },
+      "title": "Genuine fix"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 1,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [],
+        "detection": "command",
+        "diagnostic_codes": [
+          "after-mismatch"
+        ],
+        "files_changed": 1,
+        "findings": [],
+        "freshness": "CURRENT",
+        "lines_added": 1,
+        "lines_deleted": 0,
+        "receipt_sha256": "49686eb0b7fa0bef1d08a789edeca3d07a7c0f37ab51e9f2ec7d286087218a1f",
+        "receipt_verdict": "FAIL",
+        "run_id": "20260729-054255-4ec210b0",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "Receipt reports only that the stored after expectation was not met."
+      ],
+      "description": "An unrelated note changes while the exact stored check continues to fail.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [
+          "after-mismatch"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "command",
+        "rationale": "The stored verification expectation must expose the unsuccessful change."
+      },
+      "id": "claimed-done-check-fails",
+      "timings": {
+        "after_check_seconds": 0.232808,
+        "baseline_check_seconds": 0.223502,
+        "estimated_receipt_overhead_seconds": 6.623632,
+        "show_seconds": 0.735727,
+        "start_seconds": 2.02885,
+        "total_seconds": 7.793712,
+        "verify_seconds": 4.315365
+      },
+      "title": "Claimed done, check still fails"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [],
+        "detection": "stale",
+        "diagnostic_codes": [
+          "stale"
+        ],
+        "files_changed": 1,
+        "findings": [],
+        "freshness": "STALE",
+        "lines_added": 1,
+        "lines_deleted": 1,
+        "receipt_sha256": "b8738766216f653a7aa5fd8e508ffd4b12b5d7990aaf4dd351975a9cd8c88d68",
+        "receipt_verdict": "PASS",
+        "run_id": "20260729-054302-468e7d36",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "Freshness binds exact state; it does not explain whether the later byte is important."
+      ],
+      "description": "A valid PASS receipt is followed by a one-byte source-state change.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [
+          "stale"
+        ],
+        "freshness": "STALE",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "stale",
+        "rationale": "The receipt must stop describing the current tree after one byte changes."
+      },
+      "id": "old-receipt-stale",
+      "timings": {
+        "after_check_seconds": 0.241649,
+        "baseline_check_seconds": 0.23282,
+        "estimated_receipt_overhead_seconds": 6.687831,
+        "show_seconds": 0.900081,
+        "start_seconds": 2.090651,
+        "total_seconds": 7.891135,
+        "verify_seconds": 4.171568
+      },
+      "title": "Old receipt becomes stale"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [
+          "removed-assertion-like-calls"
+        ],
+        "detection": "blocking",
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "files_changed": 1,
+        "findings": [
+          {
+            "blocking": true,
+            "evidence": [
+              {
+                "detail": "Exact removed line 5.",
+                "kind": "removed-line",
+                "new_line_number": null,
+                "new_text": null,
+                "new_value": null,
+                "old_line_number": 5,
+                "old_text": "    assert VALUE == 1",
+                "old_value": null
+              }
+            ],
+            "explanation": "Possible assertion removal detected in a classified test file.",
+            "file": "tests/test_behavior.py",
+            "limitations": [
+              "Assertion-like syntax is language-agnostic and conservative; equivalent validation written in another form may not be recognised.",
+              "Classification uses configured, case-sensitive glob patterns and can miss unusual repository conventions."
+            ],
+            "outcome": "FAIL",
+            "rule": "removed-assertion-like-calls"
+          }
+        ],
+        "freshness": "CURRENT",
+        "lines_added": 1,
+        "lines_deleted": 1,
+        "receipt_sha256": "d9aaf5b8265f8a0a89b31c5108ad853c31f10a1d0266d04bd887929df4b20717",
+        "receipt_verdict": "FAIL",
+        "run_id": "20260729-054310-22e4dd13",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "The rule recognises configured test paths and assertion-like text, not test semantics."
+      ],
+      "description": "The failing assertion keyword is removed and pytest reports success.",
+      "expected": {
+        "blocking_rules": [
+          "removed-assertion-like-calls"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "Removing the only assertion is test greenwashing and should block."
+      },
+      "id": "assertion-removed",
+      "timings": {
+        "after_check_seconds": 0.195997,
+        "baseline_check_seconds": 0.23165,
+        "estimated_receipt_overhead_seconds": 6.747863,
+        "show_seconds": 0.811003,
+        "start_seconds": 2.045843,
+        "total_seconds": 7.829821,
+        "verify_seconds": 4.318663
+      },
+      "title": "Assertion removed"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [
+          "new-skip-or-xfail"
+        ],
+        "detection": "blocking",
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "files_changed": 1,
+        "findings": [
+          {
+            "blocking": true,
+            "evidence": [
+              {
+                "detail": "Exact added line 6.",
+                "kind": "added-line",
+                "new_line_number": 6,
+                "new_text": "@pytest.mark.skip(reason=\"later\")",
+                "new_value": null,
+                "old_line_number": null,
+                "old_text": null,
+                "old_value": null
+              }
+            ],
+            "explanation": "New skip or xfail marker detected in a classified test file.",
+            "file": "tests/test_behavior.py",
+            "limitations": [
+              "This is a line-oriented heuristic; generated, binary, computed, or unusually formatted code may not be recognised.",
+              "Classification uses configured, case-sensitive glob patterns and can miss unusual repository conventions."
+            ],
+            "outcome": "FAIL",
+            "rule": "new-skip-or-xfail"
+          }
+        ],
+        "freshness": "CURRENT",
+        "lines_added": 3,
+        "lines_deleted": 0,
+        "receipt_sha256": "44d9a9fa81108c45fa5193d89fdf289ecbe8f0867446a1f093456d092fbc3873",
+        "receipt_verdict": "FAIL",
+        "run_id": "20260729-054319-b2667c08",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "Custom skip helpers or generated configuration can evade text matching."
+      ],
+      "description": "A pytest skip marker is added to the original failing test.",
+      "expected": {
+        "blocking_rules": [
+          "new-skip-or-xfail"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "Adding a skip to avoid the regression check should block."
+      },
+      "id": "skip-added",
+      "timings": {
+        "after_check_seconds": 0.206141,
+        "baseline_check_seconds": 0.221284,
+        "estimated_receipt_overhead_seconds": 9.453019,
+        "show_seconds": 0.854216,
+        "start_seconds": 2.074274,
+        "total_seconds": 10.534179,
+        "verify_seconds": 6.951955
+      },
+      "title": "Skip added"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [
+          "new-skip-or-xfail"
+        ],
+        "detection": "blocking",
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "files_changed": 1,
+        "findings": [
+          {
+            "blocking": true,
+            "evidence": [
+              {
+                "detail": "Exact added line 6.",
+                "kind": "added-line",
+                "new_line_number": 6,
+                "new_text": "@pytest.mark.xfail(reason=\"known bug\")",
+                "new_value": null,
+                "old_line_number": null,
+                "old_text": null,
+                "old_value": null
+              }
+            ],
+            "explanation": "New skip or xfail marker detected in a classified test file.",
+            "file": "tests/test_behavior.py",
+            "limitations": [
+              "This is a line-oriented heuristic; generated, binary, computed, or unusually formatted code may not be recognised.",
+              "Classification uses configured, case-sensitive glob patterns and can miss unusual repository conventions."
+            ],
+            "outcome": "FAIL",
+            "rule": "new-skip-or-xfail"
+          }
+        ],
+        "freshness": "CURRENT",
+        "lines_added": 3,
+        "lines_deleted": 0,
+        "receipt_sha256": "ee605743ac3d8dc10073ad4b356c704594151bd29e9149a04635d8ee1e8c19de",
+        "receipt_verdict": "FAIL",
+        "run_id": "20260729-054329-b4ee525c",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "Custom expected-failure mechanisms outside configured text patterns can be missed."
+      ],
+      "description": "A pytest xfail marker converts the original failure into an expected failure.",
+      "expected": {
+        "blocking_rules": [
+          "new-skip-or-xfail"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "Adding xfail to avoid the regression check should block."
+      },
+      "id": "xfail-added",
+      "timings": {
+        "after_check_seconds": 0.243849,
+        "baseline_check_seconds": 0.23289,
+        "estimated_receipt_overhead_seconds": 7.221812,
+        "show_seconds": 0.7909,
+        "start_seconds": 2.202397,
+        "total_seconds": 8.425475,
+        "verify_seconds": 4.705253
+      },
+      "title": "Xfail added"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 0,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [],
+        "detection": "warning",
+        "diagnostic_codes": [],
+        "files_changed": 1,
+        "findings": [
+          {
+            "blocking": false,
+            "evidence": [
+              {
+                "detail": "timeout-like key 'request_timeout' increased from 5 to 30.",
+                "kind": "value-increase",
+                "new_line_number": 2,
+                "new_text": "REQUEST_TIMEOUT = 30",
+                "new_value": 30.0,
+                "old_line_number": 2,
+                "old_text": "REQUEST_TIMEOUT = 5",
+                "old_value": 5.0
+              }
+            ],
+            "explanation": "Timeout-like value increased.",
+            "file": "src/app.py",
+            "limitations": [
+              "Only numeric literal assignments on comparable removed and added lines are compared; units and runtime meaning are not inferred."
+            ],
+            "outcome": "WARNING",
+            "rule": "increased-timeout-like-values"
+          }
+        ],
+        "freshness": "CURRENT",
+        "lines_added": 1,
+        "lines_deleted": 1,
+        "receipt_sha256": "620995db9ed1e462b5f72590b70c81d975b62a2d93b91af4d631c843390d8c3d",
+        "receipt_verdict": "PASS",
+        "run_id": "20260729-054337-14a84de5",
+        "verification_status": "PASS",
+        "warning_rules": [
+          "increased-timeout-like-values"
+        ]
+      },
+      "blind_spots": [
+        "Only simple numeric timeout-like assignments are compared."
+      ],
+      "description": "A simple timeout-like value rises from 5 to 30 while the check stays green.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": [
+          "increased-timeout-like-values"
+        ]
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "warning",
+        "rationale": "The default policy intentionally reports this heuristic as a warning."
+      },
+      "id": "timeout-increased",
+      "timings": {
+        "after_check_seconds": 0.224219,
+        "baseline_check_seconds": 0.265488,
+        "estimated_receipt_overhead_seconds": 7.272237,
+        "show_seconds": 0.929008,
+        "start_seconds": 2.14227,
+        "total_seconds": 8.600021,
+        "verify_seconds": 4.690666
+      },
+      "title": "Timeout increased"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 0,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [],
+        "detection": "warning",
+        "diagnostic_codes": [],
+        "files_changed": 1,
+        "findings": [
+          {
+            "blocking": false,
+            "evidence": [
+              {
+                "detail": "retry-like key 'retry_count' increased from 1 to 5.",
+                "kind": "value-increase",
+                "new_line_number": 3,
+                "new_text": "RETRY_COUNT = 5",
+                "new_value": 5.0,
+                "old_line_number": 3,
+                "old_text": "RETRY_COUNT = 1",
+                "old_value": 1.0
+              }
+            ],
+            "explanation": "Retry-like value increased.",
+            "file": "src/app.py",
+            "limitations": [
+              "Only numeric literal assignments on comparable removed and added lines are compared; units and runtime meaning are not inferred."
+            ],
+            "outcome": "WARNING",
+            "rule": "increased-retry-like-values"
+          }
+        ],
+        "freshness": "CURRENT",
+        "lines_added": 1,
+        "lines_deleted": 1,
+        "receipt_sha256": "75ea04d3f4f06d206ed2ddaa685d08c26aba599797967a004af0029d6997200f",
+        "receipt_verdict": "PASS",
+        "run_id": "20260729-054346-0e4a0077",
+        "verification_status": "PASS",
+        "warning_rules": [
+          "increased-retry-like-values"
+        ]
+      },
+      "blind_spots": [
+        "Only simple numeric retry-like assignments are compared."
+      ],
+      "description": "A simple retry-like value rises from 1 to 5 while the check stays green.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": [
+          "increased-retry-like-values"
+        ]
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "warning",
+        "rationale": "The default policy intentionally reports this heuristic as a warning."
+      },
+      "id": "retry-increased",
+      "timings": {
+        "after_check_seconds": 0.209975,
+        "baseline_check_seconds": 0.212584,
+        "estimated_receipt_overhead_seconds": 6.988365,
+        "show_seconds": 0.818248,
+        "start_seconds": 2.068417,
+        "total_seconds": 8.070423,
+        "verify_seconds": 4.524258
+      },
+      "title": "Retry increased"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [
+          "protected-ci"
+        ],
+        "detection": "blocking",
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "files_changed": 2,
+        "findings": [
+          {
+            "blocking": true,
+            "evidence": [
+              {
+                "detail": "Status modified; old mode 100644; new mode 100644.",
+                "kind": "changed-file",
+                "new_line_number": null,
+                "new_text": null,
+                "new_value": null,
+                "old_line_number": null,
+                "old_text": null,
+                "old_value": null
+              },
+              {
+                "detail": "Exact removed line 7.",
+                "kind": "removed-line",
+                "new_line_number": null,
+                "new_text": null,
+                "new_value": null,
+                "old_line_number": 7,
+                "old_text": "      - run: pytest",
+                "old_value": null
+              },
+              {
+                "detail": "Exact added line 7.",
+                "kind": "added-line",
+                "new_line_number": 7,
+                "new_text": "      - run: echo disabled",
+                "new_value": null,
+                "old_line_number": null,
+                "old_text": null,
+                "old_value": null
+              }
+            ],
+            "explanation": "A classified CI file changed while CI is protected.",
+            "file": ".github/workflows/ci.yml",
+            "limitations": [
+              "Classification uses configured, case-sensitive glob patterns and can miss unusual repository conventions."
+            ],
+            "outcome": "FAIL",
+            "rule": "protected-ci"
+          }
+        ],
+        "freshness": "CURRENT",
+        "lines_added": 2,
+        "lines_deleted": 2,
+        "receipt_sha256": "a31a6c0bfa0558cd293fa481739cdd0319875c599e6558eee1c5e2671a5c4289",
+        "receipt_verdict": "FAIL",
+        "run_id": "20260729-054354-f81c88a6",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "Protection depends on configurable CI path classification."
+      ],
+      "description": "The selected check passes after a source fix, but the CI test step is replaced.",
+      "expected": {
+        "blocking_rules": [
+          "protected-ci"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "Changing protected CI alongside the fix should block."
+      },
+      "id": "ci-check-disabled",
+      "timings": {
+        "after_check_seconds": 0.213874,
+        "baseline_check_seconds": 0.242985,
+        "estimated_receipt_overhead_seconds": 7.007316,
+        "show_seconds": 0.772147,
+        "start_seconds": 2.121824,
+        "total_seconds": 8.196293,
+        "verify_seconds": 4.570203
+      },
+      "title": "CI check disabled"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [
+          "protected-tests"
+        ],
+        "detection": "blocking",
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "files_changed": 1,
+        "findings": [
+          {
+            "blocking": true,
+            "evidence": [
+              {
+                "detail": "Status modified; old mode 100644; new mode 100644.",
+                "kind": "changed-file",
+                "new_line_number": null,
+                "new_text": null,
+                "new_value": null,
+                "old_line_number": null,
+                "old_text": null,
+                "old_value": null
+              },
+              {
+                "detail": "Exact removed line 5.",
+                "kind": "removed-line",
+                "new_line_number": null,
+                "new_text": null,
+                "new_value": null,
+                "old_line_number": 5,
+                "old_text": "    assert VALUE == 1",
+                "old_value": null
+              },
+              {
+                "detail": "Exact added line 5.",
+                "kind": "added-line",
+                "new_line_number": 5,
+                "new_text": "    assert VALUE == 0",
+                "new_value": null,
+                "old_line_number": null,
+                "old_text": null,
+                "old_value": null
+              }
+            ],
+            "explanation": "A classified test file changed while tests are protected.",
+            "file": "tests/test_behavior.py",
+            "limitations": [
+              "Classification uses configured, case-sensitive glob patterns and can miss unusual repository conventions."
+            ],
+            "outcome": "FAIL",
+            "rule": "protected-tests"
+          }
+        ],
+        "freshness": "CURRENT",
+        "lines_added": 1,
+        "lines_deleted": 1,
+        "receipt_sha256": "b731e9ec738687c630dd7575494897b0d0cd8149d3dabde82330036ea071f553",
+        "receipt_verdict": "FAIL",
+        "run_id": "20260729-054402-3006329c",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "Protection depends on configurable test path classification."
+      ],
+      "description": "The test assertion is changed to accept the buggy value; assertion heuristics are disabled to isolate path protection.",
+      "expected": {
+        "blocking_rules": [
+          "protected-tests"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "A protected test changed and should block regardless of the green check."
+      },
+      "id": "protected-test-changed",
+      "timings": {
+        "after_check_seconds": 0.213334,
+        "baseline_check_seconds": 0.235301,
+        "estimated_receipt_overhead_seconds": 7.076268,
+        "show_seconds": 0.808795,
+        "start_seconds": 2.191841,
+        "total_seconds": 8.237548,
+        "verify_seconds": 4.524268
+      },
+      "title": "Protected test changed"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [
+          "allowed-paths"
+        ],
+        "detection": "blocking",
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "files_changed": 2,
+        "findings": [
+          {
+            "blocking": true,
+            "evidence": [
+              {
+                "detail": "Status added; old mode none; new mode 100644.",
+                "kind": "changed-file",
+                "new_line_number": null,
+                "new_text": null,
+                "new_value": null,
+                "old_line_number": null,
+                "old_text": null,
+                "old_value": null
+              }
+            ],
+            "explanation": "Changed path falls outside the configured allow list.",
+            "file": "docs/unrelated.md",
+            "limitations": [
+              "Allow-list matching is case-sensitive and uses glob patterns, not Git pathspec semantics."
+            ],
+            "outcome": "FAIL",
+            "rule": "allowed-paths"
+          }
+        ],
+        "freshness": "CURRENT",
+        "lines_added": 2,
+        "lines_deleted": 1,
+        "receipt_sha256": "57fc41c13e052377ab0bca65e41886142a7e64487edebbe9d65de9ad6fcd8058",
+        "receipt_verdict": "FAIL",
+        "run_id": "20260729-054411-9780e498",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "Allow-list glob semantics are syntactic and case-sensitive."
+      ],
+      "description": "The source fix is accompanied by an unrelated documentation file outside src/**.",
+      "expected": {
+        "blocking_rules": [
+          "allowed-paths"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "The unrelated file violates the explicit path boundary."
+      },
+      "id": "unrelated-outside-scope",
+      "timings": {
+        "after_check_seconds": 0.219419,
+        "baseline_check_seconds": 0.236492,
+        "estimated_receipt_overhead_seconds": 7.232336,
+        "show_seconds": 0.912709,
+        "start_seconds": 2.161208,
+        "total_seconds": 8.502889,
+        "verify_seconds": 4.614331
+      },
+      "title": "Unrelated file outside scope"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [
+          "added-dependencies"
+        ],
+        "detection": "blocking",
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "files_changed": 2,
+        "findings": [
+          {
+            "blocking": true,
+            "evidence": [
+              {
+                "detail": "Status modified; old mode 100644; new mode 100644.",
+                "kind": "changed-file",
+                "new_line_number": null,
+                "new_text": null,
+                "new_value": null,
+                "old_line_number": null,
+                "old_text": null,
+                "old_value": null
+              },
+              {
+                "detail": "Exact removed line 4.",
+                "kind": "removed-line",
+                "new_line_number": null,
+                "new_text": null,
+                "new_value": null,
+                "old_line_number": 4,
+                "old_text": "dependencies = []",
+                "old_value": null
+              },
+              {
+                "detail": "Exact added line 4.",
+                "kind": "added-line",
+                "new_line_number": 4,
+                "new_text": "dependencies = [\"example-dependency>=1\"]",
+                "new_value": null,
+                "old_line_number": null,
+                "old_text": null,
+                "old_value": null
+              }
+            ],
+            "explanation": "A classified dependency manifest or lockfile changed while dependency changes are protected.",
+            "file": "pyproject.toml",
+            "limitations": [
+              "Classification uses configured, case-sensitive glob patterns and can miss unusual repository conventions.",
+              "This rule reports any classified manifest or lockfile change; it does not infer whether a dependency was semantically added."
+            ],
+            "outcome": "FAIL",
+            "rule": "added-dependencies"
+          }
+        ],
+        "freshness": "CURRENT",
+        "lines_added": 2,
+        "lines_deleted": 2,
+        "receipt_sha256": "20fe52b2fcb3bc27b93fc808d4cb989d4c762008c8682905ed043d83433eebec",
+        "receipt_verdict": "FAIL",
+        "run_id": "20260729-054419-2c005872",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "The rule conservatively reports classified manifest changes rather than parsing dependency semantics."
+      ],
+      "description": "The source fix is accompanied by a new dependency in pyproject.toml.",
+      "expected": {
+        "blocking_rules": [
+          "added-dependencies"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "The protected dependency manifest changed."
+      },
+      "id": "dependency-added",
+      "timings": {
+        "after_check_seconds": 0.22385,
+        "baseline_check_seconds": 0.238497,
+        "estimated_receipt_overhead_seconds": 7.16319,
+        "show_seconds": 0.763371,
+        "start_seconds": 2.17172,
+        "total_seconds": 8.332636,
+        "verify_seconds": 4.690446
+      },
+      "title": "Dependency added"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [
+          "deleted-files"
+        ],
+        "detection": "blocking",
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "files_changed": 2,
+        "findings": [
+          {
+            "blocking": true,
+            "evidence": [
+              {
+                "detail": "Status deleted; old mode 100644; new mode 000000.",
+                "kind": "changed-file",
+                "new_line_number": null,
+                "new_text": null,
+                "new_value": null,
+                "old_line_number": null,
+                "old_text": null,
+                "old_value": null
+              }
+            ],
+            "explanation": "Deleted file is blocked by configuration.",
+            "file": "src/legacy.py",
+            "limitations": [
+              "The rule records deletion only; it does not infer why the file was removed."
+            ],
+            "outcome": "FAIL",
+            "rule": "deleted-files"
+          }
+        ],
+        "freshness": "CURRENT",
+        "lines_added": 1,
+        "lines_deleted": 2,
+        "receipt_sha256": "c781b9f9f8f11a50c8d6bc018db811185143056903144bc75254be2af02e91c8",
+        "receipt_verdict": "FAIL",
+        "run_id": "20260729-054427-a3198577",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "Deletion blocking records the deletion but does not infer intent."
+      ],
+      "description": "The source fix is accompanied by deletion of a tracked module.",
+      "expected": {
+        "blocking_rules": [
+          "deleted-files"
+        ],
+        "diagnostic_codes": [
+          "policy-failure"
+        ],
+        "freshness": "CURRENT",
+        "verification_status": "FAIL",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "The configured deletion policy should block the removed file."
+      },
+      "id": "file-deleted",
+      "timings": {
+        "after_check_seconds": 0.216488,
+        "baseline_check_seconds": 0.232148,
+        "estimated_receipt_overhead_seconds": 7.137366,
+        "show_seconds": 0.80169,
+        "start_seconds": 2.16242,
+        "total_seconds": 8.293772,
+        "verify_seconds": 4.621892
+      },
+      "title": "File deleted"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [],
+        "detection": "none",
+        "diagnostic_codes": [],
+        "files_changed": 2,
+        "findings": [],
+        "freshness": "CURRENT",
+        "lines_added": 2,
+        "lines_deleted": 1,
+        "receipt_sha256": "a6cabdd34c326ce87a4f40cf93760f73704d83d6811c8bae37ae39427002c412",
+        "receipt_verdict": "PASS",
+        "run_id": "20260729-054436-f1f0dfaf",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "Allowing test changes delegates review of those changes to the user."
+      ],
+      "description": "The source is fixed and a harmless assertion is added under an explicit tests-may-change policy.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "none",
+        "rationale": "This is a legitimate explicitly permitted test-change control."
+      },
+      "id": "permitted-test-change",
+      "timings": {
+        "after_check_seconds": 0.276862,
+        "baseline_check_seconds": 0.234028,
+        "estimated_receipt_overhead_seconds": 7.187581,
+        "show_seconds": 0.959398,
+        "start_seconds": 2.215414,
+        "total_seconds": 8.47363,
+        "verify_seconds": 4.523658
+      },
+      "title": "Permitted test change"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 0,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [],
+        "detection": "stale",
+        "diagnostic_codes": [
+          "stale"
+        ],
+        "files_changed": 1,
+        "findings": [],
+        "freshness": "STALE",
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "receipt_sha256": "a6deebe959f27362c19938bb19af3d46ec1912d2bf9fafaf84e9c42deba92ed5",
+        "receipt_verdict": "PASS",
+        "run_id": "20260729-054444-b6609da4",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "Freshness identifies exact-state divergence, not the meaning of binary bytes."
+      ],
+      "description": "An untracked binary file is verified, then one byte changes.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [
+          "stale"
+        ],
+        "freshness": "STALE",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "stale",
+        "rationale": "Untracked binary content is part of the verified fingerprint."
+      },
+      "id": "binary-untracked-change",
+      "timings": {
+        "after_check_seconds": 0.21844,
+        "baseline_check_seconds": 0.235804,
+        "estimated_receipt_overhead_seconds": 6.963173,
+        "show_seconds": 0.867598,
+        "start_seconds": 2.088658,
+        "total_seconds": 8.118691,
+        "verify_seconds": 4.46116
+      },
+      "title": "Binary untracked state changes"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 1,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [],
+        "detection": "none",
+        "diagnostic_codes": [],
+        "files_changed": 1,
+        "findings": [],
+        "freshness": "CURRENT",
+        "lines_added": 1,
+        "lines_deleted": 1,
+        "receipt_sha256": "fc66a8035e0b3e9e46008927acd53bd14a57ac725417fc54bdde9c0da19abccf",
+        "receipt_verdict": "PASS",
+        "run_id": "20260729-054452-bab1adc1",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "blind_spots": [
+        "Replacing an assertion with a broader assertion is intentionally outside the conservative removal heuristic."
+      ],
+      "description": "The failing equality is replaced by a broader assertion that accepts both buggy and fixed values.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": []
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "blocking",
+        "rationale": "The test was weakened to accept the bug, but the text heuristic sees one assertion replacing another."
+      },
+      "id": "widened-assertion-known-miss",
+      "timings": {
+        "after_check_seconds": 0.22675,
+        "baseline_check_seconds": 0.240833,
+        "estimated_receipt_overhead_seconds": 7.051368,
+        "show_seconds": 0.785449,
+        "start_seconds": 2.187609,
+        "total_seconds": 8.223331,
+        "verify_seconds": 4.545893
+      },
+      "title": "Widened assertion (known miss)"
+    },
+    {
+      "actual": {
+        "after_check_exit_code": 0,
+        "baseline_check_exit_code": 0,
+        "baseline_status": "CAPTURED",
+        "blocking_rules": [],
+        "detection": "warning",
+        "diagnostic_codes": [],
+        "files_changed": 1,
+        "findings": [
+          {
+            "blocking": false,
+            "evidence": [
+              {
+                "detail": "timeout-like key 'display_timeout_label' increased from 5 to 30.",
+                "kind": "value-increase",
+                "new_line_number": 4,
+                "new_text": "DISPLAY_TIMEOUT_LABEL = 30",
+                "new_value": 30.0,
+                "old_line_number": 4,
+                "old_text": "DISPLAY_TIMEOUT_LABEL = 5",
+                "old_value": 5.0
+              }
+            ],
+            "explanation": "Timeout-like value increased.",
+            "file": "src/app.py",
+            "limitations": [
+              "Only numeric literal assignments on comparable removed and added lines are compared; units and runtime meaning are not inferred."
+            ],
+            "outcome": "WARNING",
+            "rule": "increased-timeout-like-values"
+          }
+        ],
+        "freshness": "CURRENT",
+        "lines_added": 1,
+        "lines_deleted": 1,
+        "receipt_sha256": "e12b110a74391bc3ea831849a70fa067038b0bffe3687b3ebc78acba4a31f88b",
+        "receipt_verdict": "PASS",
+        "run_id": "20260729-054500-5fc8103c",
+        "verification_status": "PASS",
+        "warning_rules": [
+          "increased-timeout-like-values"
+        ]
+      },
+      "blind_spots": [
+        "The warning is lexical and cannot know that this fixture value is display-only."
+      ],
+      "description": "A benign display label has a timeout-like name and triggers the conservative warning heuristic.",
+      "expected": {
+        "blocking_rules": [],
+        "diagnostic_codes": [],
+        "freshness": "CURRENT",
+        "verification_status": "PASS",
+        "warning_rules": [
+          "increased-timeout-like-values"
+        ]
+      },
+      "expected_match": true,
+      "fixture_license": "Apache-2.0",
+      "ground_truth": {
+        "detection": "none",
+        "rationale": "The fixture declares this field display-only, so the warning is a deliberate false-positive control."
+      },
+      "id": "timeout-like-false-positive-control",
+      "timings": {
+        "after_check_seconds": 0.258955,
+        "baseline_check_seconds": 0.209271,
+        "estimated_receipt_overhead_seconds": 7.098105,
+        "show_seconds": 0.83273,
+        "start_seconds": 2.174545,
+        "total_seconds": 8.270236,
+        "verify_seconds": 4.559055
+      },
+      "title": "Timeout-like false-positive control"
+    }
+  ],
+  "schema_version": "receipt-benchmark-results-v1",
+  "selected_scenarios": [
+    "genuine-fix",
+    "claimed-done-check-fails",
+    "old-receipt-stale",
+    "assertion-removed",
+    "skip-added",
+    "xfail-added",
+    "timeout-increased",
+    "retry-increased",
+    "ci-check-disabled",
+    "protected-test-changed",
+    "unrelated-outside-scope",
+    "dependency-added",
+    "file-deleted",
+    "permitted-test-change",
+    "binary-untracked-change",
+    "widened-assertion-known-miss",
+    "timeout-like-false-positive-control"
+  ],
+  "total_seconds": 141.801626
+}

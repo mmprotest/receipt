@@ -1,0 +1,112 @@
+
+ Usage: receipt start [OPTIONS]
+
+ Run one declared baseline check and create an active session.
+
+┌─ Options ───────────────────────────────────────────────────────────────────────────────────────┐
+│ --claim                                            <str>                  Exact software-change │
+│                                                                           claim.                │
+│ --check                                            <str>                  Executable for direct │
+│                                                                           argv mode; never      │
+│                                                                           interpreted by a      │
+│                                                                           shell.                │
+│ --check-arg                                        <str>                  One exact argument    │
+│                                                                           for --check; repeat   │
+│                                                                           to preserve argument  │
+│                                                                           order.                │
+│ --shell-check                                      <str>                  Explicit shell text.  │
+│                                                                           Mutually exclusive    │
+│                                                                           with --check.         │
+│ --before                                           <str>                  Baseline expectation: │
+│                                                                           pass, fail, or        │
+│                                                                           exit:<n>.             │
+│ --after                                            <str>                  Stored verification   │
+│                                                                           expectation: pass,    │
+│                                                                           fail, or exit:<n>.    │
+│ --timeout                                          <float range>          Check timeout in      │
+│                                                    [0.001<=x<=86400]      seconds.              │
+│ --allow-change                                     <str>                  Stored allowed-path   │
+│                                                                           pattern; repeat as    │
+│                                                                           needed.               │
+│ --forbid-change                                    <str>                  Stored forbidden-path │
+│                                                                           pattern; repeat as    │
+│                                                                           needed.               │
+│ --max-files                                        <int range> [x>=1]     Stored maximum        │
+│                                                                           changed-file count.   │
+│ --tests-may-change         --no-tests-may-chan…                           Store whether later   │
+│                                                                           policy evaluation may │
+│                                                                           allow test changes.   │
+│ --ci-may-change            --no-ci-may-change                             Store whether later   │
+│                                                                           policy evaluation may │
+│                                                                           allow CI changes.     │
+│ --dependencies-may-c…      --no-dependencies-m…                           Store whether         │
+│                                                                           dependency manifests  │
+│                                                                           and lockfiles may     │
+│                                                                           change.               │
+│ --block-deleted-files      --no-block-deleted-…                           Block deleted files   │
+│                                                                           during verification.  │
+│ --block-new-skips          --no-block-new-skips                           Block newly added     │
+│                                                                           skip and xfail        │
+│                                                                           markers.              │
+│ --block-removed-asse…      --no-block-removed-…                           Block possible        │
+│                                                                           removed               │
+│                                                                           assertion-like lines. │
+│ --block-increased-ti…      --no-block-increase…                           Make timeout-like     │
+│                                                                           increases blocking    │
+│                                                                           instead of warnings.  │
+│ --block-increased-re…      --no-block-increase…                           Make retry-like       │
+│                                                                           increases blocking    │
+│                                                                           instead of warnings.  │
+│ --test-file                                        <str>                  Test-file classifier  │
+│                                                                           pattern; repeat to    │
+│                                                                           replace defaults.     │
+│ --ci-file                                          <str>                  CI-file classifier    │
+│                                                                           pattern; repeat to    │
+│                                                                           replace defaults.     │
+│ --dependency-manifest                              <str>                  Dependency-manifest   │
+│                                                                           classifier; repeat to │
+│                                                                           replace defaults.     │
+│ --dependency-lockfile                              <str>                  Dependency-lockfile   │
+│                                                                           classifier; repeat to │
+│                                                                           replace defaults.     │
+│ --output-bytes                                     <int range> [x>=0]     Maximum captured      │
+│                                                                           bytes shown per       │
+│                                                                           output stream;        │
+│                                                                           evidence stays full.  │
+│ --untracked-file                                   <int range> [x>=0]     Maximum bytes hashed  │
+│                                                                           for one untracked     │
+│                                                                           file.                 │
+│ --untracked-sum                                    <int range> [x>=0]     Maximum total         │
+│                                                                           untracked bytes       │
+│                                                                           hashed in one state   │
+│                                                                           capture.              │
+│ --evidence-limit                                   <int range> [x>=0]     Warn when one session │
+│                                                                           or receipt evidence   │
+│                                                                           set reaches this      │
+│                                                                           size.                 │
+│ --run-warning                                      <int range> [x>=1]     Warn when retained    │
+│                                                                           final receipt count   │
+│                                                                           reaches this value.   │
+│ --yes                                                                     Run without           │
+│                                                                           interactive           │
+│                                                                           confirmations after   │
+│                                                                           showing the preview.  │
+│ --replace                                                                 Replace an active     │
+│                                                                           session only after a  │
+│                                                                           new baseline          │
+│                                                                           succeeds.             │
+│ --quiet                                                                   Print only the final  │
+│                                                                           status on stdout;     │
+│                                                                           safety preview uses   │
+│                                                                           stderr.               │
+│ --verbose                                                                 Show bounded check    │
+│                                                                           output and additional │
+│                                                                           evidence details.     │
+│ --json                                                                    Emit one              │
+│                                                                           receipt-cli-output-v1 │
+│                                                                           JSON envelope on      │
+│                                                                           stdout.               │
+│ --help                 -h                                                 Show this message and │
+│                                                                           exit.                 │
+└─────────────────────────────────────────────────────────────────────────────────────────────────┘
+

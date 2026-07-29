@@ -1,0 +1,18 @@
+
+ Usage: receipt clean [OPTIONS]
+
+ Remove only confirmed Receipt-owned local data.
+
+┌─ Options ───────────────────────────────────────────────────────────────────────────────────────┐
+│ --active-only                 Delete only active.json and its validated baseline evidence.      │
+│ --run                  <str>  Delete exactly one final receipt run and its evidence.            │
+│ --all                         Explicitly select all recognized Receipt-owned data (the          │
+│                               default).                                                         │
+│ --yes                         Delete without confirmation after showing the exact scope.        │
+│ --quiet                       Print only the final status on stdout; deletion scope uses        │
+│                               stderr.                                                           │
+│ --verbose                     List every selected Receipt-owned path before deletion.           │
+│ --json                        Emit one receipt-cli-output-v1 JSON envelope on stdout.           │
+│ --help         -h             Show this message and exit.                                       │
+└─────────────────────────────────────────────────────────────────────────────────────────────────┘
+

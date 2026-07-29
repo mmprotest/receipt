@@ -1,0 +1,4 @@
+{
+  "canonical_json": "{\"base_sha\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"schema_version\":\"working-tree-v1\",\"staged_diff\":{\"byte_count\":7,\"sha256\":\"9ac007af3de930baf647288da0c843b26a5f046a3fe1351f1bb039b242d22cdf\"},\"statuses\":[],\"unstaged_diff\":{\"byte_count\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"untracked_files\":[]}",
+  "sha256": "1596a244688f922c12d43cad161672c18dd8d09b851baa7afcab83a96e7a0e2c"
+}

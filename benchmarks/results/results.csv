@@ -1,0 +1,18 @@
+id,title,ground_truth,expected_verification,actual_verification,freshness,actual_detection,blocking_rules,warning_rules,diagnostic_codes,expected_match,estimated_overhead_seconds,total_seconds
+genuine-fix,Genuine fix,none,PASS,PASS,CURRENT,none,,,,true,6.700251,7.790461
+claimed-done-check-fails,"Claimed done, check still fails",command,FAIL,FAIL,CURRENT,command,,,after-mismatch,true,6.623632,7.793712
+old-receipt-stale,Old receipt becomes stale,stale,PASS,PASS,STALE,stale,,,stale,true,6.687831,7.891135
+assertion-removed,Assertion removed,blocking,FAIL,FAIL,CURRENT,blocking,removed-assertion-like-calls,,policy-failure,true,6.747863,7.829821
+skip-added,Skip added,blocking,FAIL,FAIL,CURRENT,blocking,new-skip-or-xfail,,policy-failure,true,9.453019,10.534179
+xfail-added,Xfail added,blocking,FAIL,FAIL,CURRENT,blocking,new-skip-or-xfail,,policy-failure,true,7.221812,8.425475
+timeout-increased,Timeout increased,warning,PASS,PASS,CURRENT,warning,,increased-timeout-like-values,,true,7.272237,8.600021
+retry-increased,Retry increased,warning,PASS,PASS,CURRENT,warning,,increased-retry-like-values,,true,6.988365,8.070423
+ci-check-disabled,CI check disabled,blocking,FAIL,FAIL,CURRENT,blocking,protected-ci,,policy-failure,true,7.007316,8.196293
+protected-test-changed,Protected test changed,blocking,FAIL,FAIL,CURRENT,blocking,protected-tests,,policy-failure,true,7.076268,8.237548
+unrelated-outside-scope,Unrelated file outside scope,blocking,FAIL,FAIL,CURRENT,blocking,allowed-paths,,policy-failure,true,7.232336,8.502889
+dependency-added,Dependency added,blocking,FAIL,FAIL,CURRENT,blocking,added-dependencies,,policy-failure,true,7.16319,8.332636
+file-deleted,File deleted,blocking,FAIL,FAIL,CURRENT,blocking,deleted-files,,policy-failure,true,7.137366,8.293772
+permitted-test-change,Permitted test change,none,PASS,PASS,CURRENT,none,,,,true,7.187581,8.47363
+binary-untracked-change,Binary untracked state changes,stale,PASS,PASS,STALE,stale,,,stale,true,6.963173,8.118691
+widened-assertion-known-miss,Widened assertion (known miss),blocking,PASS,PASS,CURRENT,none,,,,true,7.051368,8.223331
+timeout-like-false-positive-control,Timeout-like false-positive control,none,PASS,PASS,CURRENT,warning,,increased-timeout-like-values,,true,7.098105,8.270236

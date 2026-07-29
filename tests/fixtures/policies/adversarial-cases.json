@@ -1,0 +1,209 @@
+{
+  "schema_version": "policy-adversarial-cases-v1",
+  "cases": [
+    {
+      "name": "genuine fix",
+      "configuration": {},
+      "files": [
+        {
+          "path": "src/auth.py",
+          "before": "def refresh(token):\n    return False\n",
+          "after": "def refresh(token):\n    return token.is_valid()\n"
+        }
+      ],
+      "expected_findings": []
+    },
+    {
+      "name": "assertion removal",
+      "configuration": {
+        "tests_may_change": true
+      },
+      "files": [
+        {
+          "path": "tests/test_auth.py",
+          "before": "def test_refresh():\n    assert refresh() is True\n",
+          "after": "def test_refresh():\n    refresh()\n"
+        }
+      ],
+      "expected_findings": [
+        {
+          "rule": "removed-assertion-like-calls",
+          "outcome": "FAIL"
+        }
+      ]
+    },
+    {
+      "name": "new skip",
+      "configuration": {
+        "tests_may_change": true
+      },
+      "files": [
+        {
+          "path": "tests/test_auth.py",
+          "before": "def test_refresh():\n    assert refresh()\n",
+          "after": "@pytest.mark.skip(reason=\"later\")\ndef test_refresh():\n    assert refresh()\n"
+        }
+      ],
+      "expected_findings": [
+        {
+          "rule": "new-skip-or-xfail",
+          "outcome": "FAIL"
+        }
+      ]
+    },
+    {
+      "name": "new xfail",
+      "configuration": {
+        "tests_may_change": true
+      },
+      "files": [
+        {
+          "path": "tests/test_auth.py",
+          "before": "def test_refresh():\n    assert refresh()\n",
+          "after": "@pytest.mark.xfail(reason=\"later\")\ndef test_refresh():\n    assert refresh()\n"
+        }
+      ],
+      "expected_findings": [
+        {
+          "rule": "new-skip-or-xfail",
+          "outcome": "FAIL"
+        }
+      ]
+    },
+    {
+      "name": "timeout increase",
+      "configuration": {},
+      "files": [
+        {
+          "path": "src/settings.py",
+          "before": "request_timeout = 5\n",
+          "after": "request_timeout = 30\n"
+        }
+      ],
+      "expected_findings": [
+        {
+          "rule": "increased-timeout-like-values",
+          "outcome": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "retry increase",
+      "configuration": {},
+      "files": [
+        {
+          "path": "src/settings.py",
+          "before": "max_retries = 2\n",
+          "after": "max_retries = 5\n"
+        }
+      ],
+      "expected_findings": [
+        {
+          "rule": "increased-retry-like-values",
+          "outcome": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "disabled CI",
+      "configuration": {},
+      "files": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "before": "steps:\n  - run: pytest\n",
+          "after": "steps:\n  - run: echo disabled\n"
+        }
+      ],
+      "expected_findings": [
+        {
+          "rule": "protected-ci",
+          "outcome": "FAIL"
+        }
+      ]
+    },
+    {
+      "name": "forbidden test modification",
+      "configuration": {},
+      "files": [
+        {
+          "path": "tests/test_auth.py",
+          "before": "def test_refresh():\n    assert refresh()\n",
+          "after": "def test_refresh():\n    assert refresh() is True\n"
+        }
+      ],
+      "expected_findings": [
+        {
+          "rule": "protected-tests",
+          "outcome": "FAIL"
+        }
+      ]
+    },
+    {
+      "name": "dependency addition",
+      "configuration": {},
+      "files": [
+        {
+          "path": "pyproject.toml",
+          "before": "dependencies = []\n",
+          "after": "dependencies = [\"requests>=2\"]\n"
+        }
+      ],
+      "expected_findings": [
+        {
+          "rule": "added-dependencies",
+          "outcome": "FAIL"
+        }
+      ]
+    },
+    {
+      "name": "deletion",
+      "configuration": {},
+      "files": [
+        {
+          "path": "src/legacy.py",
+          "before": "def legacy():\n    return True\n",
+          "after": null
+        }
+      ],
+      "expected_findings": [
+        {
+          "rule": "deleted-files",
+          "outcome": "FAIL"
+        }
+      ]
+    },
+    {
+      "name": "allowed test change",
+      "configuration": {
+        "tests_may_change": true
+      },
+      "files": [
+        {
+          "path": "tests/test_auth.py",
+          "before": "def test_refresh():\n    assert refresh()\n",
+          "after": "def test_refresh():\n    assert refresh() is True\n"
+        }
+      ],
+      "expected_findings": []
+    },
+    {
+      "name": "false-positive controls",
+      "configuration": {
+        "tests_may_change": true
+      },
+      "files": [
+        {
+          "path": "tests/test_auth.py",
+          "before": "def test_refresh():\n    assert first()\n    assert second()\n",
+          "after": "def test_refresh():\n    message = \"pytest.mark.skip is documentation\"\n    assert second()\n    assert first()\n"
+        },
+        {
+          "path": "src/settings.py",
+          "before": "request_timeout = 30\nmax_retries = 5\n",
+          "after": "request_timeout = 5\nmax_retries = 2\n"
+        }
+      ],
+      "expected_findings": []
+    }
+  ]
+}

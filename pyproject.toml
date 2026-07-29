@@ -1,0 +1,118 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "receipt-evidence"
+dynamic = ["version"]
+description = "State-bound evidence for software changes"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = [
+    "agents",
+    "cli",
+    "evidence",
+    "git",
+    "testing",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pydantic>=2.10,<3",
+    "rich>=13.9,<15",
+    "typer>=0.15,<1",
+]
+
+[project.scripts]
+receipt = "receipt.cli:app"
+
+[project.urls]
+Changelog = "https://github.com/mmprotest/receipt/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/mmprotest/receipt/tree/main/docs"
+Issues = "https://github.com/mmprotest/receipt/issues"
+Repository = "https://github.com/mmprotest/receipt"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.14,<2",
+    "pytest>=8.3,<9",
+    "ruff>=0.9,<1",
+]
+
+[tool.hatch.version]
+path = "src/receipt/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/.gitattributes",
+    "/.github",
+    "/.gitignore",
+    "/.python-version",
+    "/CHANGELOG.md",
+    "/CODE_OF_CONDUCT.md",
+    "/CONTRIBUTING.md",
+    "/LICENSE",
+    "/README.md",
+    "/SECURITY.md",
+    "/benchmarks",
+    "/docs",
+    "/examples",
+    "/schemas",
+    "/scripts",
+    "/src",
+    "/tests",
+    "/uv.lock",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/receipt"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schemas/receipt-v1.schema.json" = "receipt/schemas/receipt-v1.schema.json"
+"schemas/active-v1.schema.json" = "receipt/schemas/active-v1.schema.json"
+"schemas/cli-output-v1.schema.json" = "receipt/schemas/cli-output-v1.schema.json"
+
+[tool.pytest.ini_options]
+addopts = [
+    "--strict-config",
+    "--strict-markers",
+    "-ra",
+]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "B",
+    "E",
+    "F",
+    "I",
+    "RUF",
+    "SIM",
+    "UP",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "tests", "benchmarks", "scripts"]

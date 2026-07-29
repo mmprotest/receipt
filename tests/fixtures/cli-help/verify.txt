@@ -1,0 +1,13 @@
+
+ Usage: receipt verify [OPTIONS]
+
+ Run the stored check and write an immutable final receipt.
+
+┌─ Options ───────────────────────────────────────────────────────────────────────────────────────┐
+│ --yes                Run without confirmation after showing the stored command.                 │
+│ --quiet              Print only the final verdict on stdout; safety preview uses stderr.        │
+│ --verbose            Show bounded check output and additional evidence details.                 │
+│ --json               Emit one receipt-cli-output-v1 JSON envelope on stdout.                    │
+│ --help     -h        Show this message and exit.                                                │
+└─────────────────────────────────────────────────────────────────────────────────────────────────┘
+

@@ -1,0 +1,11 @@
+$ receipt start --claim "Fix behavior without weakening its test" --check python --check-arg=tests/test_behavior.py --before fail --after pass --yes --tests-may-change
+BASELINE: CAPTURED
+$ python -B apply_change.py
+CHANGE: removed `assert` from tests/test_behavior.py
+$ receipt verify --yes
+RECEIPT: FAIL
+FINDING: blocking removed-assertion-like-calls tests/test_behavior.py
+$ receipt show
+RECEIPT: CURRENT
+$ receipt clean --all --yes
+RECEIPT DATA: CLEANED

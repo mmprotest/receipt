@@ -1,0 +1,14 @@
+Captured on Windows with benchmarks/demos/genuine-pass.ps1 on 2026-07-29.
+
+Receipt benchmark demo: Genuine fix
+Fixture repositories are temporary and Apache-2.0 licensed.
+=== genuine-fix: Genuine fix ===
+Initialised and committed the fixture repository.
+receipt start -> CAPTURED (exit 0)
+Applied replace_text: src/app.py
+receipt verify -> PASS (exit 0)
+receipt show -> CURRENT (exit 0)
+Expected/current behaviour agreement: YES
+Observed signal: none
+Elapsed: 8.330s
+

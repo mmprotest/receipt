@@ -1,0 +1,16 @@
+
+ Usage: receipt [OPTIONS] COMMAND [ARGS]...
+
+ State-bound evidence for software changes.
+
+┌─ Options ───────────────────────────────────────────────────────────────────────────────────────┐
+│ --version            Show the Receipt version and exit.                                         │
+│ --help     -h        Show this message and exit.                                                │
+└─────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ Commands ──────────────────────────────────────────────────────────────────────────────────────┐
+│ start   Run one declared baseline check and create an active session.                           │
+│ verify  Run the stored check and write an immutable final receipt.                              │
+│ show    Validate and show a final receipt, checking freshness by default.                       │
+│ clean   Remove only confirmed Receipt-owned local data.                                         │
+└─────────────────────────────────────────────────────────────────────────────────────────────────┘
+

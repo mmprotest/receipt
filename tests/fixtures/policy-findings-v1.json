@@ -1,0 +1,50 @@
+{
+  "schema_version": "policy-findings-golden-v1",
+  "findings": [
+    {
+      "rule": "new-skip-or-xfail",
+      "blocking": true,
+      "outcome": "FAIL",
+      "file": "tests/test_auth.py",
+      "evidence": [
+        {
+          "kind": "added-line",
+          "old_line_number": null,
+          "new_line_number": 1,
+          "old_text": null,
+          "new_text": "@pytest.mark.xfail(reason=\"known\")",
+          "old_value": null,
+          "new_value": null,
+          "detail": "Exact added line 1."
+        }
+      ],
+      "explanation": "New skip or xfail marker detected in a classified test file.",
+      "limitations": [
+        "This is a line-oriented heuristic; generated, binary, computed, or unusually formatted code may not be recognised.",
+        "Classification uses configured, case-sensitive glob patterns and can miss unusual repository conventions."
+      ]
+    },
+    {
+      "rule": "increased-timeout-like-values",
+      "blocking": false,
+      "outcome": "WARNING",
+      "file": "src/settings.py",
+      "evidence": [
+        {
+          "kind": "value-increase",
+          "old_line_number": 1,
+          "new_line_number": 1,
+          "old_text": "request_timeout = 5",
+          "new_text": "request_timeout = 30",
+          "old_value": 5.0,
+          "new_value": 30.0,
+          "detail": "timeout-like key 'request_timeout' increased from 5 to 30."
+        }
+      ],
+      "explanation": "Timeout-like value increased.",
+      "limitations": [
+        "Only numeric literal assignments on comparable removed and added lines are compared; units and runtime meaning are not inferred."
+      ]
+    }
+  ]
+}
