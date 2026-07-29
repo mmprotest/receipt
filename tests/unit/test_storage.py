@@ -1,6 +1,7 @@
 """Unit tests for safe staging, evidence verification, locks, and active writes."""
 
 import hashlib
+import json
 import os
 from datetime import UTC, datetime
 from pathlib import Path
@@ -164,6 +165,32 @@ def test_active_write_round_trips_and_replaces_atomically(tmp_path: Path) -> Non
 
     assert storage.load_active() == second
     assert not tuple((repository / ".receipt").glob(".active.*.tmp"))
+
+
+def test_legacy_active_without_allow_no_change_loads_with_safe_default(
+    tmp_path: Path,
+) -> None:
+    repository = tmp_path / "repository"
+    repository.mkdir()
+    storage = RepositoryStorage(repository)
+    stdout, stderr = commit_outputs(storage, RUN_ID)
+    session = active_session(RUN_ID, stdout, stderr)
+    legacy_hash = calculate_active_sha256(
+        session,
+        legacy_without_allow_no_change=True,
+    )
+    payload = session.model_dump(mode="json")
+    del payload["request"]["allow_no_change"]
+    payload["active_sha256"] = legacy_hash
+    storage.active_path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+    loaded = storage.load_active()
+
+    assert loaded.request.allow_no_change is False
+    assert loaded.active_sha256 == legacy_hash
 
 
 def test_start_lock_rejects_concurrent_holder(tmp_path: Path) -> None:

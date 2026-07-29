@@ -680,6 +680,7 @@ class StartRequest(ReceiptModel):
     command: CommandSpec
     before: CommandExpectation
     after: CommandExpectation
+    allow_no_change: bool = False
     policies: PolicyConfiguration
     limits: ResourceLimits = Field(default_factory=ResourceLimits)
 
@@ -900,6 +901,8 @@ class ReceiptV1(ReceiptModel):
     repository_root: Literal["."]
     started_at: AwareDatetime
     completed_at: AwareDatetime
+    allow_no_change: bool | None = None
+    repository_change_detected: bool | None = None
     baseline: BaselineEvidence
     change: ChangeManifest
     verification: VerificationEvidence
@@ -912,6 +915,23 @@ class ReceiptV1(ReceiptModel):
     def validate_receipt(self) -> Self:
         if self.completed_at < self.started_at:
             raise ValueError("receipt completion precedes session start")
+        if (self.allow_no_change is None) is not (
+            self.repository_change_detected is None
+        ):
+            raise ValueError(
+                "receipt change configuration and finding must be recorded together"
+            )
+        if (
+            self.allow_no_change is None
+            and {
+                "allow_no_change",
+                "repository_change_detected",
+            }
+            & self.model_fields_set
+        ):
+            raise ValueError(
+                "historical change fields must be omitted rather than null"
+            )
         if self.baseline.execution.command != self.verification.execution.command:
             raise ValueError("verification command differs from the stored baseline")
         if not self.baseline.execution.expectation_met:
@@ -930,10 +950,23 @@ class ReceiptV1(ReceiptModel):
                 raise ValueError("receipt evidence path is invalid")
         if self.change.base_commit != self.baseline.state.base_commit:
             raise ValueError("change base does not match the baseline commit")
+        change_requirement_met = True
+        if self.repository_change_detected is not None:
+            expected_change_detected = (
+                self.baseline.fingerprint.sha256 != self.verification.fingerprint.sha256
+            )
+            if self.repository_change_detected is not expected_change_detected:
+                raise ValueError(
+                    "repository-change finding does not match the bound fingerprints"
+                )
+            change_requirement_met = self.repository_change_detected or bool(
+                self.allow_no_change
+            )
         success = (
             self.verification.execution.expectation_met
             and self.policies.passed
             and not self.policies.unknown_required_evidence
+            and change_requirement_met
         )
         if self.verdict is Verdict.PASS and not success:
             raise ValueError("PASS requires the expectation and all policies")

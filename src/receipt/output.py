@@ -57,6 +57,7 @@ class DiagnosticCode(StrEnum):
     COMMAND_TIMEOUT = "command-timeout"
     CANCELLATION = "cancellation"
     BASELINE_MISMATCH = "baseline-mismatch"
+    NO_REPOSITORY_CHANGE = "no-repository-change"
     AFTER_MISMATCH = "after-mismatch"
     POLICY_FAILURE = "policy-failure"
     STALE = "stale"
@@ -106,11 +107,10 @@ class StartOutputData(OutputModel):
     claim: str
     baseline_result: str
     baseline_fingerprint_sha256: Sha256
+    allow_no_change: bool
     active_path: Literal[".receipt/active.json"] = ".receipt/active.json"
     evidence_directory: str
-    next_action: Literal["Run `receipt verify` after making the change."] = (
-        "Run `receipt verify` after making the change."
-    )
+    next_action: str = Field(min_length=1, max_length=4_096)
 
 
 class VerifyOutputData(OutputModel):
@@ -122,6 +122,8 @@ class VerifyOutputData(OutputModel):
     verification_result: str
     receipt_path: str
     receipt_sha256: Sha256
+    allow_no_change: bool
+    repository_change_detected: bool
     files_changed: NonNegativeInt
     lines_added: NonNegativeInt
     lines_deleted: NonNegativeInt
@@ -295,7 +297,8 @@ def diagnostic_from_exception(error: Exception) -> Diagnostic:
         return diagnostic(
             DiagnosticCode.MISSING_COMMAND,
             str(error),
-            "Declare one check with --check, --shell-check, or .receipt.toml.",
+            "Declare one check after --, with --check, --shell-check, "
+            "or .receipt.toml.",
         )
     if isinstance(error, GitExecutableNotFoundError):
         return diagnostic(

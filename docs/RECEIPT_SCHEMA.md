@@ -14,6 +14,9 @@ A final receipt contains:
 - a final `run_id` and the originating active `session_id`;
 - the exact claim and repository root represented locally as `.`;
 - timezone-aware session start and receipt completion times;
+- `allow_no_change`, the resolved baseline decision, and
+  `repository_change_detected`, the exact baseline-to-verification fingerprint
+  comparison;
 - baseline Git state, `working-tree-v1` fingerprint, command execution, expectation,
   and copied output evidence;
 - the canonical base-commit-to-verified-tree diff and changed-file manifest;
@@ -69,9 +72,16 @@ JSON-native booleans/null, and no non-finite numbers. The pretty on-disk JSON is
 hashed directly.
 
 Omitting only the hash field avoids self-reference while binding the claim,
-commands, expectations, executions, fingerprints, diff, manifest, policies,
-findings, limits, verdict, and evidence references. A checked-in golden fixture
-freezes the v1 calculation.
+commands, expectations, executions, fingerprints, no-change configuration and
+finding, diff, manifest, policies, findings, limits, verdict, and evidence
+references. A checked-in golden fixture freezes the current v1 calculation.
+
+Immutable receipts created before these two fields existed remain readable without
+rewriting their JSON. When both fields are absent, the loader validates the
+historical canonical hash over the historical field set and exposes both values as
+`null` in the in-memory compatibility model. It preserves the original verdict
+rather than retroactively applying the new launch rule. New receipts must record
+both booleans and use the current hash payload.
 
 ## Policy records
 
@@ -119,9 +129,13 @@ The Pydantic model rejects a receipt unless:
 - all persisted resource limits are bounded and total untracked capacity is not
   smaller than the per-file capacity;
 - changed-file count and canonical ordering agree with the manifest;
-- a stored `PASS` has a met verification expectation, passing policies, and no
-  unknown required evidence;
-- a stored `FAIL` has an expectation or policy mismatch; and
+- `repository_change_detected` agrees exactly with inequality of the baseline and
+  verification fingerprints;
+- a new stored `PASS` has a detected repository change or
+  `allow_no_change = true`, a met verification expectation, passing policies, and
+  no unknown required evidence;
+- a new stored `FAIL` has a repository-change, expectation, or policy mismatch;
+  and
 - no stored verdict is `STALE`.
 
 Storage then verifies the canonical receipt hash and evidence content. Model
@@ -141,7 +155,7 @@ valid runs. An existing run ID is immutable.
 
 ## Public JSON
 
-`receipt show --json` emits the exact `receipt-v1` document on stdout. It performs
-the normal evidence and state checks first; freshness is communicated through exit
-0 (`CURRENT`) or exit 3 (`STALE`) so the JSON remains valid against the public
-schema.
+`receipt show --json` places the validated `receipt-v1` document at
+`data.receipt` in the CLI envelope. It performs the normal evidence and state
+checks first; freshness is communicated through exit 0 (`CURRENT`) or exit 3
+(`STALE`) so the JSON remains valid against the public schema.

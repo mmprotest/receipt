@@ -6,7 +6,17 @@ minor releases may contain compatibility changes documented in advance.
 
 ## [Unreleased]
 
-No changes yet.
+### Changed
+
+- `receipt verify` now requires the verified working-tree fingerprint to differ
+  from the `receipt start` baseline by default. Intentional unchanged verification
+  requires the persisted `--allow-no-change` / `[integrity].allow_no_change`
+  override.
+- `receipt start [OPTIONS] -- COMMAND [ARGUMENTS...]` now stores and executes the
+  exact non-shell argument vector while preserving `--check`/`--check-arg`
+  compatibility and explicit `--shell-check` separation.
+- The README now opens with the real assertion-removal anti-greenwashing failure,
+  followed by the normal `PASS` and one-byte `STALE` lifecycle.
 
 ## [0.1.0] - 2026-07-29
 
@@ -49,4 +59,3 @@ No changes yet.
 
 [Unreleased]: https://github.com/mmprotest/receipt/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/mmprotest/receipt/releases/tag/v0.1.0
-

@@ -25,10 +25,11 @@ from the strict Pydantic `CliOutputEnvelope` model.
 
 The real `data` object contains the complete command payload:
 
-- `start`: run ID, exact claim, baseline result and fingerprint, active path,
-  evidence directory, and next action;
-- `verify`: run ID, verdict, observed result, receipt path/hash, change counts,
-  policy counts, and next action;
+- `start`: run ID, exact claim, baseline result and fingerprint,
+  `allow_no_change`, active path, evidence directory, and next action;
+- `verify`: run ID, verdict, observed result, receipt path/hash,
+  `allow_no_change`, `repository_change_detected`, change counts, policy counts,
+  and next action;
 - `show`: freshness, state-check flag, stored verdict/hash, and the complete
   schema-valid `receipt-v1` object;
 - `clean`: exact scope, selected run, deletion counts/bytes, and whether the scope
@@ -78,6 +79,7 @@ prompt, never the safety preview.
 | `command-timeout` | The check exceeded its declared timeout |
 | `cancellation` | The user cancelled or interrupted the operation |
 | `baseline-mismatch` | Baseline execution missed `before` |
+| `no-repository-change` | Verification state exactly matched the captured baseline and no override was stored |
 | `after-mismatch` | Verification execution missed `after` |
 | `policy-failure` | One or more blocking deterministic rules failed |
 | `stale` | Current state differs from the verified fingerprint |

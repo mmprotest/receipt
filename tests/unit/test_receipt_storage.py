@@ -105,6 +105,44 @@ def test_receipt_round_trip_and_existing_run_is_immutable(tmp_path: Path) -> Non
         storage.write_receipt(receipt)
 
 
+def test_legacy_receipt_without_change_fields_loads_without_mutation(
+    tmp_path: Path,
+) -> None:
+    repository = tmp_path / "repository"
+    repository.mkdir()
+    storage = RepositoryStorage(repository)
+    run_id = "20260729-120100-cafebabe"
+    current = _materialise_receipt(storage, run_id)
+    legacy = current.model_copy(
+        update={
+            "allow_no_change": None,
+            "repository_change_detected": None,
+            "receipt_sha256": "0" * 64,
+        }
+    )
+    legacy_hash = calculate_receipt_sha256(
+        legacy,
+        legacy_without_change_requirement=True,
+    )
+    payload = legacy.model_dump(mode="json")
+    del payload["allow_no_change"]
+    del payload["repository_change_detected"]
+    payload["receipt_sha256"] = legacy_hash
+    receipt_path = storage.runs_directory / f"{run_id}.json"
+    receipt_path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    original = receipt_path.read_bytes()
+
+    loaded = storage.load_receipt(run_id)
+
+    assert loaded.allow_no_change is None
+    assert loaded.repository_change_detected is None
+    assert loaded.receipt_sha256 == legacy_hash
+    assert receipt_path.read_bytes() == original
+
+
 def test_interrupted_final_receipt_publication_leaves_no_valid_run(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

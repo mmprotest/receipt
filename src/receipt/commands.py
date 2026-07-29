@@ -116,6 +116,7 @@ _TOP_LEVEL_CONFIG_KEYS = {
 _CHECK_CONFIG_KEYS = {"name", "command", "before", "after", "timeout_seconds"}
 _SCOPE_CONFIG_KEYS = {"allowed", "forbidden", "max_files"}
 _INTEGRITY_CONFIG_KEYS = {
+    "allow_no_change",
     "tests_may_change",
     "ci_may_change",
     "dependencies_may_change",
@@ -147,10 +148,13 @@ class StartOptions:
     claim: str | None = None
     check: str | None = None
     check_args: tuple[str, ...] = ()
+    command_argv: tuple[str, ...] = ()
     shell_check: str | None = None
     before: str | None = None
     after: str | None = None
     timeout_seconds: float | None = None
+    allow_no_change: bool | None = None
+    require_change: bool = False
     allowed_paths: tuple[str, ...] | None = None
     forbidden_paths: tuple[str, ...] | None = None
     max_files: int | None = None
@@ -552,12 +556,25 @@ def resolve_start_request(
             else DEFAULT_COMMAND_TIMEOUT_SECONDS
         )
     )
+    if options.command_argv and (
+        options.check is not None
+        or options.check_args
+        or options.shell_check is not None
+    ):
+        raise CommandConfigurationError(
+            "Arguments after -- are mutually exclusive with --check, "
+            "--check-arg, and --shell-check."
+        )
     if options.check is not None and options.shell_check is not None:
         raise CommandConfigurationError(
             "--check and --shell-check are mutually exclusive."
         )
     if options.check_args and options.check is None:
         raise CommandConfigurationError("--check-arg requires --check.")
+    if options.allow_no_change is True and options.require_change:
+        raise CommandConfigurationError(
+            "--allow-no-change and --require-change are mutually exclusive."
+        )
 
     if options.shell_check is not None:
         try:
@@ -574,7 +591,10 @@ def resolve_start_request(
         except ValidationError as error:
             raise _validation_error(error) from error
     else:
-        if options.check is not None:
+        if options.command_argv:
+            argv = options.command_argv
+            name = None
+        elif options.check is not None:
             argv = (options.check, *options.check_args)
             name = None
         elif configured_command is not None:
@@ -582,7 +602,8 @@ def resolve_start_request(
             name = configured_name
         else:
             raise MissingCommandError(
-                "A check is required; use --check, --shell-check, or .receipt.toml."
+                "A check is required; pass COMMAND arguments after --, "
+                "or use --check, --shell-check, or .receipt.toml."
             )
         try:
             command = CommandSpec(
@@ -691,6 +712,18 @@ def resolve_start_request(
         else _boolean(
             integrity.get("block_increased_retries"),
             "integrity.block_increased_retries",
+        )
+    )
+    allow_no_change = (
+        False
+        if options.require_change
+        else (
+            options.allow_no_change
+            if options.allow_no_change is not None
+            else _boolean(
+                integrity.get("allow_no_change"),
+                "integrity.allow_no_change",
+            )
         )
     )
     default_classification = PolicyClassification()
@@ -803,6 +836,7 @@ def resolve_start_request(
             command=command,
             before=before,
             after=after,
+            allow_no_change=(allow_no_change if allow_no_change is not None else False),
             policies=PolicyConfiguration(
                 allowed_paths=allowed,
                 forbidden_paths=forbidden,
@@ -1156,7 +1190,14 @@ def _run_start(
             claim=request.claim,
             baseline_result=observed_result_text(result),
             baseline_fingerprint_sha256=baseline_fingerprint.sha256,
+            allow_no_change=request.allow_no_change,
             evidence_directory=f".receipt/evidence/{run_id}/",
+            next_action=(
+                "Run `receipt verify` when ready; this session explicitly "
+                "allows an unchanged repository."
+                if request.allow_no_change
+                else "Run `receipt verify` after making the repository change."
+            ),
         )
         if not ui.json_output:
             render_status(console, "BASELINE", "CAPTURED")
@@ -1166,6 +1207,16 @@ def _run_start(
                 console.print(Text(f"  {_inline_untrusted(request.claim)}"))
                 render_heading(console, "Baseline")
                 console.print(Text(f"  Result: {observed_result_text(result)}"))
+                console.print(
+                    Text(
+                        "  Repository change required: "
+                        + (
+                            "NO (--allow-no-change)"
+                            if request.allow_no_change
+                            else "YES"
+                        )
+                    )
+                )
                 if ui.verbose:
                     console.print(
                         Text(f"  Commit: {baseline_snapshot.identity.head_sha[:12]}")
@@ -1176,7 +1227,16 @@ def _run_start(
                 if ui.verbose:
                     console.print(Text("  Active: .receipt/active.json"))
                 console.print(Text(""))
-                console.print(Text("Make the change, then run `receipt verify`."))
+                console.print(
+                    Text(
+                        (
+                            "No repository change is required by this session; "
+                            "run `receipt verify` when ready."
+                        )
+                        if request.allow_no_change
+                        else "Make the repository change, then run `receipt verify`."
+                    )
+                )
         return _finish(ui, status="CAPTURED", exit_code=0, data=data)
 
 
@@ -1319,6 +1379,22 @@ def _render_verification_summary(
     if quiet:
         return
     console.print(Text(""))
+    if receipt.repository_change_detected is False and receipt.allow_no_change is False:
+        console.print(Text("No repository change was detected."))
+        console.print(Text(""))
+        console.print(
+            Text(
+                "The current working-tree state matches the baseline captured "
+                "by `receipt start`."
+            )
+        )
+        console.print(
+            Text(
+                "Use `--allow-no-change` only when a no-change verification "
+                "is intentional."
+            )
+        )
+        console.print(Text(""))
     render_heading(console, "Claim")
     console.print(Text(f"  {_inline_untrusted(receipt.claim)}"))
     render_heading(console, "Baseline")
@@ -1330,8 +1406,38 @@ def _render_verification_summary(
             f"EXIT {receipt.baseline.execution.exit_code}"
         )
     )
-    render_heading(console, "Change")
-    console.print(Text(f"  Files changed: {receipt.change.statistics.files_changed}"))
+    render_heading(console, "Repository state")
+    console.print(
+        Text(
+            "  Change since start: "
+            + (
+                "YES"
+                if receipt.repository_change_detected
+                else (
+                    "NO"
+                    if receipt.repository_change_detected is False
+                    else "NOT RECORDED (historical receipt)"
+                )
+            )
+        )
+    )
+    console.print(
+        Text(
+            "  No-change verification allowed: "
+            + (
+                "YES"
+                if receipt.allow_no_change
+                else (
+                    "NO"
+                    if receipt.allow_no_change is False
+                    else "NOT RECORDED (historical receipt)"
+                )
+            )
+        )
+    )
+    console.print(
+        Text(f"  Base-commit manifest files: {receipt.change.statistics.files_changed}")
+    )
     console.print(
         Text(
             f"  Lines: +{receipt.change.statistics.lines_added} / "
@@ -1410,6 +1516,7 @@ def _run_verify(
             ui.preview_console,
             active.request.command,
             active.request.after,
+            allow_no_change=active.request.allow_no_change,
         )
         if not options.yes and not _confirm("Run this stored check?"):
             return _fail(
@@ -1433,6 +1540,9 @@ def _run_verify(
             )
         verification_fingerprint = fingerprint_working_tree(
             verification_change.snapshot
+        )
+        repository_change_detected = (
+            verification_fingerprint.sha256 != active.baseline_fingerprint.sha256
         )
         policy_evaluation = evaluate_policies(
             active.request.policies,
@@ -1516,7 +1626,11 @@ def _run_verify(
         elif result.execution.outcome is CommandOutcome.COMPLETED:
             verdict = (
                 Verdict.PASS
-                if result.execution.expectation_met and policy_evaluation.passed
+                if (
+                    result.execution.expectation_met
+                    and policy_evaluation.passed
+                    and (repository_change_detected or active.request.allow_no_change)
+                )
                 else Verdict.FAIL
             )
         else:
@@ -1530,6 +1644,8 @@ def _run_verify(
             repository_root=".",
             started_at=active.started_at,
             completed_at=datetime.now(UTC),
+            allow_no_change=active.request.allow_no_change,
+            repository_change_detected=repository_change_detected,
             baseline=BaselineEvidence(
                 state=active.baseline_state,
                 fingerprint=active.baseline_fingerprint,
@@ -1568,6 +1684,20 @@ def _run_verify(
         )
         failures, warnings, _, _ = _policy_counts(receipt)
         diagnostics: list[Diagnostic] = []
+        if not repository_change_detected and not active.request.allow_no_change:
+            diagnostics.append(
+                diagnostic(
+                    DiagnosticCode.NO_REPOSITORY_CHANGE,
+                    "No repository change was detected. The current working-tree "
+                    "state matches the baseline captured by `receipt start`.",
+                    "Make a repository change, or start a replacement session "
+                    "with `--allow-no-change` when no change is intentional.",
+                    details={
+                        "allow_no_change": False,
+                        "repository_change_detected": False,
+                    },
+                )
+            )
         if not result.execution.expectation_met:
             diagnostics.append(_execution_diagnostic(result, stage="verification"))
         if failures:
@@ -1603,7 +1733,12 @@ def _run_verify(
         next_action = (
             "Run `receipt show` to re-check freshness."
             if verdict is Verdict.PASS
-            else "Review the diagnostics and run `receipt verify` again."
+            else (
+                "Make a repository change, or replace the active session with "
+                "`--allow-no-change` if an unchanged verification is intentional."
+                if not repository_change_detected and not active.request.allow_no_change
+                else "Review the diagnostics and run `receipt verify` again."
+            )
         )
         data = VerifyOutputData(
             run_id=receipt.run_id,
@@ -1611,6 +1746,8 @@ def _run_verify(
             verification_result=observed_result_text(result),
             receipt_path=f".receipt/runs/{receipt.run_id}.json",
             receipt_sha256=receipt.receipt_sha256,
+            allow_no_change=active.request.allow_no_change,
+            repository_change_detected=repository_change_detected,
             files_changed=receipt.change.statistics.files_changed,
             lines_added=receipt.change.statistics.lines_added,
             lines_deleted=receipt.change.statistics.lines_deleted,
@@ -1627,6 +1764,8 @@ def _run_verify(
             )
             if diagnostics and not ui.quiet:
                 for value in diagnostics:
+                    if value.code is DiagnosticCode.NO_REPOSITORY_CHANGE:
+                        continue
                     ui.diagnostic(value, heading="Diagnostic")
         return _finish(
             ui,
@@ -1708,6 +1847,30 @@ def _receipt_markdown(
         (
             "- Verification expectation met: "
             + ("YES" if receipt.verification.execution.expectation_met else "NO")
+        ),
+        (
+            "- Repository change since start: "
+            + (
+                "YES"
+                if receipt.repository_change_detected
+                else (
+                    "NO"
+                    if receipt.repository_change_detected is False
+                    else "NOT RECORDED (historical receipt)"
+                )
+            )
+        ),
+        (
+            "- No-change verification allowed: "
+            + (
+                "YES"
+                if receipt.allow_no_change
+                else (
+                    "NO"
+                    if receipt.allow_no_change is False
+                    else "NOT RECORDED (historical receipt)"
+                )
+            )
         ),
         (
             f"- Integrity rules: {failures} failed / {warnings} warning / "
@@ -1806,7 +1969,37 @@ def _render_show_text(
     console.print(Text(f"Stored verdict: {receipt.verdict.value}"))
     console.print(Text(f"Run: {receipt.run_id}"))
     console.print(Text(f"Claim: {_inline_untrusted(receipt.claim)}"))
-    console.print(Text(f"Files changed: {receipt.change.statistics.files_changed}"))
+    console.print(
+        Text(
+            "Repository change since start: "
+            + (
+                "YES"
+                if receipt.repository_change_detected
+                else (
+                    "NO"
+                    if receipt.repository_change_detected is False
+                    else "NOT RECORDED (historical receipt)"
+                )
+            )
+        )
+    )
+    console.print(
+        Text(
+            "No-change verification allowed: "
+            + (
+                "YES"
+                if receipt.allow_no_change
+                else (
+                    "NO"
+                    if receipt.allow_no_change is False
+                    else "NOT RECORDED (historical receipt)"
+                )
+            )
+        )
+    )
+    console.print(
+        Text(f"Base-commit manifest files: {receipt.change.statistics.files_changed}")
+    )
     console.print(
         Text(
             f"Verification expectation met: "

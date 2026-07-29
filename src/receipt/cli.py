@@ -36,7 +36,10 @@ def main(
     """State-bound evidence for software changes."""
 
 
-@app.command(help="Run one declared baseline check and create an active session.")
+@app.command(
+    help="Run one declared baseline check and create an active session.",
+    options_metavar="[RECEIPT OPTIONS] [--]",
+)
 def start(
     claim: Annotated[
         str | None,
@@ -54,6 +57,16 @@ def start(
         typer.Option(
             "--check-arg",
             help="One exact argument for --check; repeat to preserve argument order.",
+        ),
+    ] = None,
+    command: Annotated[
+        list[str] | None,
+        typer.Argument(
+            metavar="COMMAND [COMMAND ARGUMENTS...]",
+            help=(
+                "Exact non-shell command vector after --; arguments are "
+                "preserved in order."
+            ),
         ),
     ] = None,
     shell_check: Annotated[
@@ -86,6 +99,23 @@ def start(
             help="Check timeout in seconds.",
         ),
     ] = None,
+    allow_no_change: Annotated[
+        bool,
+        typer.Option(
+            "--allow-no-change",
+            help=(
+                "Allow verification when the repository still matches the "
+                "captured baseline."
+            ),
+        ),
+    ] = False,
+    require_change: Annotated[
+        bool,
+        typer.Option(
+            "--require-change",
+            help="Explicitly require a repository change, overriding configuration.",
+        ),
+    ] = False,
     allow_change: Annotated[
         list[str] | None,
         typer.Option(
@@ -274,10 +304,13 @@ def start(
             claim=claim,
             check=check,
             check_args=tuple(check_arg or ()),
+            command_argv=tuple(command or ()),
             shell_check=shell_check,
             before=before,
             after=after,
             timeout_seconds=timeout,
+            allow_no_change=True if allow_no_change else None,
+            require_change=require_change,
             allowed_paths=(tuple(allow_change) if allow_change is not None else None),
             forbidden_paths=(
                 tuple(forbid_change) if forbid_change is not None else None

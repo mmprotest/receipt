@@ -568,6 +568,11 @@
         "after": {
           "$ref": "#/$defs/CommandExpectation"
         },
+        "allow_no_change": {
+          "default": false,
+          "title": "Allow No Change",
+          "type": "boolean"
+        },
         "before": {
           "$ref": "#/$defs/CommandExpectation"
         },

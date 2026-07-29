@@ -446,7 +446,7 @@ def test_retained_run_limit_warns_without_auto_deleting(
         app,
         _start_arguments(
             "print('ok')",
-            extra=("--run-warning", "1"),
+            extra=("--run-warning", "1", "--allow-no-change"),
         ),
     )
     assert start_result.exit_code == 0

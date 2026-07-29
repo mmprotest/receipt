@@ -87,7 +87,7 @@ def _json_command(
     expected_exit_codes: tuple[int, ...] = (0,),
 ) -> dict[str, object]:
     completed = _run(
-        (str(receipt), command, *arguments, "--json"),
+        (str(receipt), command, "--json", *arguments),
         cwd=repository,
         expected_exit_codes=expected_exit_codes,
     )
@@ -159,15 +159,15 @@ def run_lifecycle(receipt: Path, repository: Path) -> dict[str, str]:
         (
             "--claim",
             "Fix release smoke fixture",
-            "--check",
-            sys.executable,
-            "--check-arg=-B",
-            "--check-arg=check.py",
             "--before",
             "fail",
             "--after",
             "pass",
             "--yes",
+            "--",
+            sys.executable,
+            "-B",
+            "check.py",
         ),
     )
     (repository / "app.txt").write_text(

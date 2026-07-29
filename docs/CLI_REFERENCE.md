@@ -35,14 +35,32 @@ It writes only below `.receipt/`.
 Required from CLI or `.receipt.toml`:
 
 - `--claim <text>`;
-- one direct `--check <executable>` with repeated `--check-arg <argument>`, or one
-  explicit `--shell-check <text>`.
+- one exact direct command after `--`, one direct `--check <executable>` with
+  repeated `--check-arg <argument>`, one explicit `--shell-check <text>`, or one
+  configured command.
+
+The recommended direct form is:
+
+```console
+receipt start \
+  --claim "Fix auth" \
+  --before fail \
+  --after pass \
+  -- pytest tests/test_auth.py
+```
+
+Everything after `--` is one exact argument vector. Arguments beginning with `-`,
+paths containing spaces, Unicode, and shell metacharacters remain ordinary
+arguments. This form, `--check`/`--check-arg`, and `--shell-check` are mutually
+exclusive as CLI sources. Either CLI direct form overrides a configured command;
+conflicting CLI forms are usage errors.
 
 Check controls:
 
 - `--before pass|fail|exit:<n>`;
 - `--after pass|fail|exit:<n>`;
 - `--timeout <seconds>`;
+- `--allow-no-change` / `--require-change`;
 - `--yes`;
 - `--replace`.
 
@@ -70,10 +88,20 @@ Direct mode never invokes a shell. Explicit shell mode uses the trusted platform
 shell: `cmd.exe` on Windows and `/bin/sh` on POSIX. Receipt records the exact mode
 and shell executable. It does not claim sandboxing.
 
+`--allow-no-change` stores an exception to the default repository-change
+requirement. `--require-change` explicitly restores the safe default and is useful
+when `.receipt.toml` allows no-change verification.
+
 ## `receipt verify`
 
 Validates the active session, evaluates the current Git change and policies, then
 executes the exact stored command. It has no command replacement option.
+
+By default, the verification `working-tree-v1` fingerprint must differ from the
+fingerprint captured by `start`. Equality produces `FAIL` and exit 1 even when the
+stored command passes. A session created with `--allow-no-change` may proceed when
+the fingerprints are equal; terminal and JSON output disclose the override and do
+not claim a repository change occurred.
 
 Options:
 
@@ -121,7 +149,7 @@ Unknown entries, redirects, changed targets, and unsafe paths fail closed.
 | Code | Meaning |
 | --- | --- |
 | 0 | PASS, CURRENT, successful start/clean, or another successful non-verdict result |
-| 1 | Declared expectation or blocking policy produced FAIL |
+| 1 | No repository change, declared expectation, or blocking policy produced FAIL |
 | 2 | ERROR, cancellation, corruption, invalid usage, unsupported state, or lock conflict |
 | 3 | STALE |
 

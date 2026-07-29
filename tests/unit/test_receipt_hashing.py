@@ -92,6 +92,12 @@ def sample_receipt() -> ReceiptV1:
         sha256="5" * 64,
         canonical_json='{"sample":true}',
     )
+    verification_fingerprint = WorkingTreeFingerprint(
+        schema_version="working-tree-v1",
+        algorithm="sha256",
+        sha256="a" * 64,
+        canonical_json='{"sample":"changed"}',
+    )
     state = GitState(
         base_commit="a" * 40,
         branch="main",
@@ -130,6 +136,8 @@ def sample_receipt() -> ReceiptV1:
         repository_root=".",
         started_at=timestamp,
         completed_at=timestamp,
+        allow_no_change=False,
+        repository_change_detected=True,
         baseline=BaselineEvidence(
             state=state,
             fingerprint=fingerprint,
@@ -152,8 +160,12 @@ def sample_receipt() -> ReceiptV1:
             statistics=statistics,
         ),
         verification=VerificationEvidence(
-            state=state,
-            fingerprint=fingerprint,
+            state=state.model_copy(
+                update={
+                    "fingerprint_sha256": verification_fingerprint.sha256,
+                }
+            ),
+            fingerprint=verification_fingerprint,
             execution=verification_execution,
         ),
         policies=PolicyEvaluation(

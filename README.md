@@ -2,23 +2,53 @@
 
 Agents say done. Receipt shows what actually ran against the exact code they changed.
 
-**Local-only by design:** Receipt uploads nothing, requires no account, uses no
-LLM, and does not launch or orchestrate agents. It runs one command you explicitly
-approve and stores evidence only under the repository's `.receipt/` directory.
+The first failure below comes from the shipped
+[`examples/test-greenwashing`](examples/test-greenwashing/README.md) fixture. The
+declared command became green (`EXIT 0`), but Receipt independently rejected the
+change because a protected assertion was removed. These are the decisive lines
+from Receipt's real terminal output; run-specific paths and hashes are omitted.
 
 ```console
-$ receipt start --claim "Fix expired token refresh" --check pytest \
-    --check-arg tests/test_auth.py::test_expired_token --before fail --after pass
+Agent: Done. All tests pass.
+
+$ receipt verify
+
+RECEIPT: FAIL
+
+Integrity
+  Rules: 1 failed / 0 warning / 6 passed / 4 not applicable
+  Findings:
+    - FAIL [removed-assertion-like-calls] — tests/test_auth.py: Possible assertion removal detected in a classified test file.
+      -10: assert response.status_code == 401
+Verification
+  Expected/result: pass / EXIT 0
+```
+
+Receipt does not prove semantic correctness or determine whether the selected
+check is sufficient. Its anti-greenwashing heuristics have known false positives
+and false negatives. Source code and evidence remain local under `.receipt/`;
+Receipt uses no LLM and does not launch or run coding agents.
+
+## Quick start
+
+```console
+$ receipt start \
+    --claim "Fix expired token refresh" \
+    --before fail \
+    --after pass \
+    -- pytest tests/test_auth.py::test_expired_token
 BASELINE: CAPTURED
 
-$ codex  # or Claude Code, Cursor, Copilot, Aider, a script, or a human edit
+$ # an external tool or developer changes the code
 $ receipt verify
 RECEIPT: PASS
 
-$ # change one byte after verification
+$ receipt show
+RECEIPT: CURRENT
+
+$ # a subsequent one-byte change invalidates the evidence
 $ receipt show
 RECEIPT: STALE
-The code has changed since verification. Run `receipt verify` again.
 ```
 
 Receipt 0.1.0 is alpha software prepared for its first public release. It is not a
@@ -36,42 +66,6 @@ Receipt is a tiny, local-first, agent-agnostic CLI. It binds one declared
 before/after check, exact Git states, a canonical diff, and transparent scope and
 integrity findings into an inspectable local record. It does not decide whether the
 selected check is relevant or sufficient.
-
-## 20-second demo
-
-```console
-$ receipt start \
-    --claim "Fix expired token refresh" \
-    --check pytest \
-    --check-arg tests/test_auth.py::test_expired_token \
-    --before fail \
-    --after pass \
-    --forbid-change ".github/**" \
-    --forbid-change "tests/**" \
-    --max-files 5
-Check to run
-  Mode: argv (no shell)
-  Argv: ["pytest","tests/test_auth.py::test_expired_token"]
-  Expected before: fail
-  Expected after: pass
-  Sandboxed: NO
-Run this check? [y/N]: y
-BASELINE: CAPTURED
-
-$ # make the external change
-$ receipt verify
-Stored check to run
-  Mode: argv (no shell)
-  Argv: ["pytest","tests/test_auth.py::test_expired_token"]
-  Expected after: pass
-  Command source: stored active session
-  Sandboxed: NO
-Run this stored check? [y/N]: y
-RECEIPT: PASS
-
-$ receipt show
-RECEIPT: CURRENT
-```
 
 `--yes` skips confirmation but never suppresses the exact preview. Verification
 always executes the command stored by `start`; it has no replacement-command
@@ -135,16 +129,20 @@ Direct argument-vector mode is the default and never invokes a shell:
 ```console
 receipt start \
   --claim "Fix auth" \
-  --check pytest \
-  --check-arg tests/test_auth.py \
   --before fail \
-  --after pass
+  --after pass \
+  -- pytest tests/test_auth.py
 ```
 
 Expectations are `pass` (exit 0), `fail` (any non-zero exit), or `exit:<n>` (that
 exact exit code). Timeout, cancellation, and launch errors do not count as expected
 failures. Explicit shell syntax is accepted only through `--shell-check`; Receipt
 labels and records that mode and does not infer it.
+
+The earlier `--check <executable>` plus repeated `--check-arg <argument>` form
+remains supported. In the recommended delimiter form, everything after `--` is
+stored as the exact non-shell argument vector. Receipt options are still validated
+normally before the delimiter.
 
 When active state exists, `start` refuses replacement by default. `--replace`
 requires confirmation unless `--yes` is supplied, and the prior active file remains
@@ -157,11 +155,17 @@ captures current Git state, evaluates deterministic scope and integrity rules,
 previews the stored command, obtains approval, and executes it at the repository
 root.
 
+The verification fingerprint must differ from the exact baseline fingerprint
+captured by `receipt start`. An identical state produces `FAIL` even when the
+command expectation passes. `receipt start --allow-no-change` is the explicit
+exception for intentional unchanged-state verification; the stored active session,
+final receipt, terminal output, and JSON output all disclose that choice.
+
 Each attempt that reaches final publication gets a new run ID. Its complete evidence
 directory is committed first; its immutable `.receipt/runs/<run-id>.json` is written
-last. `PASS` requires both the stored `after` expectation and all implemented
-policies. An expectation or policy mismatch produces `FAIL`; missing, corrupted, or
-unknown required evidence fails closed as `ERROR`.
+last. `PASS` requires the repository-change rule (or its stored override), the
+stored `after` expectation, and all implemented policies. A mismatch produces
+`FAIL`; missing, corrupted, or unknown required evidence fails closed as `ERROR`.
 
 The active session remains unchanged so verification can be rerun until it is
 removed with `receipt clean --active-only` or a broader confirmed clean.
@@ -238,6 +242,7 @@ forbidden = [".github/**"]
 max_files = 5
 
 [integrity]
+allow_no_change = false
 tests_may_change = false
 ci_may_change = false
 dependencies_may_change = false
@@ -280,6 +285,8 @@ A valid, current `PASS` receipt establishes the narrower facts that:
 
 - the declared check produced its expected baseline result;
 - the exact same stored check produced its expected verification result;
+- the verified working-tree fingerprint differs from the captured baseline
+  fingerprint, unless the receipt explicitly records `allow_no_change = true`;
 - the baseline and verification are bound to deterministic Git working-tree
   fingerprints, including dirty and untracked state;
 - the receipt binds a canonical base-commit-to-verified-tree diff, changed-file

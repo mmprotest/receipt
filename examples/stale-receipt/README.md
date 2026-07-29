@@ -14,11 +14,10 @@ The exact lifecycle is:
 ```console
 receipt start \
   --claim "Record a valid state change" \
-  --check python \
-  --check-arg=check.py \
   --before pass \
   --after pass \
-  --yes
+  --yes \
+  -- python -B check.py
 
 python -B apply_change.py
 receipt verify --yes
@@ -34,4 +33,3 @@ is recalculated from the current Git tree.
 
 [`expected-output.txt`](expected-output.txt) was captured from a real execution and
 is compared byte-for-byte by integration tests.
-

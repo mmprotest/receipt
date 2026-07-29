@@ -51,7 +51,7 @@ EXAMPLES: tuple[ExampleSpec, ...] = (
     ExampleSpec(
         identifier="test-greenwashing",
         claim="Fix behavior without weakening its test",
-        check_path="tests/test_behavior.py",
+        check_path="tests/test_auth.py",
         before="fail",
         start_flags=("--tests-may-change",),
         verify_status="FAIL",
@@ -136,7 +136,7 @@ def _invoke_receipt(
     expected_exit_codes: tuple[int, ...] = (0,),
 ) -> dict[str, object]:
     completed = _run(
-        (str(receipt), command, *arguments, "--json"),
+        (str(receipt), command, "--json", *arguments),
         cwd=repository,
         expected_exit_codes=expected_exit_codes,
     )
@@ -157,6 +157,16 @@ def _status(envelope: dict[str, object]) -> str:
     if not isinstance(status, str):
         raise ExampleError("Receipt envelope has no status")
     return status
+
+
+def _verification_result(envelope: dict[str, object]) -> str:
+    data = envelope.get("data")
+    if not isinstance(data, dict):
+        raise ExampleError("verify envelope has no data")
+    result = data.get("verification_result")
+    if not isinstance(result, str):
+        raise ExampleError("verify envelope has no verification result")
+    return result
 
 
 def _receipt_findings(envelope: dict[str, object]) -> tuple[tuple[str, str], ...]:
@@ -215,16 +225,16 @@ def run_example(
     start_arguments = (
         "--claim",
         spec.claim,
-        "--check",
-        sys.executable,
-        "--check-arg=-B",
-        f"--check-arg={spec.check_path}",
         "--before",
         spec.before,
         "--after",
         "pass",
         "--yes",
         *spec.start_flags,
+        "--",
+        sys.executable,
+        "-B",
+        spec.check_path,
     )
     start = _invoke_receipt(receipt, repository, "start", start_arguments)
     patch = _run(
@@ -239,14 +249,18 @@ def run_example(
         ("--yes",),
         expected_exit_codes=verify_exit_codes,
     )
+    if spec.finding_rule is not None and _verification_result(verify) != "EXIT 0":
+        raise ExampleError(
+            "greenwashing fixture did not make the declared command pass"
+        )
     show = _invoke_receipt(receipt, repository, "show", ())
     transcript = [
         (
             "$ receipt start "
-            f'--claim "{spec.claim}" --check python '
-            f"--check-arg={spec.check_path} --before {spec.before} "
+            f'--claim "{spec.claim}" --before {spec.before} '
             "--after pass --yes"
             + (" " + " ".join(spec.start_flags) if spec.start_flags else "")
+            + f" -- python -B {spec.check_path}"
         ),
         f"BASELINE: {_status(start)}",
         "$ python -B apply_change.py",

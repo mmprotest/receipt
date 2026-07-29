@@ -35,7 +35,18 @@ def test_version_option() -> None:
 
 
 def test_start_help_exposes_baseline_options_without_a_new_command() -> None:
-    result = runner.invoke(app, ["start", "--help"], terminal_width=180)
+    result = runner.invoke(
+        app,
+        ["start", "--help"],
+        color=False,
+        terminal_width=100,
+        env={
+            "CI": "1",
+            "COLUMNS": "100",
+            "NO_COLOR": "1",
+            "TERM": "dumb",
+        },
+    )
 
     assert result.exit_code == 0
     for option in (
@@ -46,6 +57,8 @@ def test_start_help_exposes_baseline_options_without_a_new_command() -> None:
         "--before",
         "--after",
         "--timeout",
+        "--allow-no-change",
+        "--require-change",
         "--output-bytes",
         "--untracked-file",
         "--untracked-sum",
@@ -58,6 +71,8 @@ def test_start_help_exposes_baseline_options_without_a_new_command() -> None:
         "--json",
     ):
         assert option in result.stdout
+    assert "COMMAND [COMMAND ARGUMENTS...]" in result.stdout
+    assert "start [RECEIPT OPTIONS] [--] [COMMAND" in result.stdout
 
 
 def test_verify_and_show_help_expose_only_supporting_flags() -> None:
@@ -79,6 +94,25 @@ def test_verify_and_show_help_expose_only_supporting_flags() -> None:
         "--no-state-check",
     ):
         assert option in show_result.stdout
+
+
+def test_unknown_receipt_option_before_delimiter_is_rejected() -> None:
+    result = runner.invoke(
+        app,
+        [
+            "start",
+            "--claim",
+            "Typo",
+            "--reciept-typo",
+            "--",
+            "python",
+            "-c",
+            "pass",
+        ],
+    )
+
+    assert result.exit_code == 2
+    assert "No such option: --reciept-typo" in result.stderr
 
 
 @pytest.mark.parametrize("command_name", ("verify", "show"))

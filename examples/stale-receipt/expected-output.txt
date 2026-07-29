@@ -1,4 +1,4 @@
-$ receipt start --claim "Record a valid state change" --check python --check-arg=check.py --before pass --after pass --yes
+$ receipt start --claim "Record a valid state change" --before pass --after pass --yes -- python -B check.py
 BASELINE: CAPTURED
 $ python -B apply_change.py
 CHANGE: NOTE = 'verified'

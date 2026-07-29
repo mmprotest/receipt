@@ -15,11 +15,10 @@ executes these commands:
 ```console
 receipt start \
   --claim "Fix expired token refresh" \
-  --check python \
-  --check-arg=check.py \
   --before fail \
   --after pass \
-  --yes
+  --yes \
+  -- python -B check.py
 
 python -B apply_change.py
 receipt verify --yes
@@ -34,4 +33,3 @@ reports `CURRENT`.
 [`expected-output.txt`](expected-output.txt) was captured from a real execution and
 is compared byte-for-byte by integration tests. This narrow check is an example,
 not a semantic correctness proof.
-

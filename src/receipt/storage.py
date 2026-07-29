@@ -168,6 +168,25 @@ def generate_run_id() -> str:
     return f"{timestamp}-{secrets.token_hex(4)}"
 
 
+def _json_object(content: bytes) -> dict[str, object]:
+    value: object = json.loads(content)
+    if not isinstance(value, dict):
+        return {}
+    return cast(dict[str, object], value)
+
+
+def _legacy_active_omits_allow_no_change(content: bytes) -> bool:
+    request = _json_object(content).get("request")
+    return isinstance(request, dict) and "allow_no_change" not in request
+
+
+def _legacy_receipt_omits_change_requirement(content: bytes) -> bool:
+    payload = _json_object(content)
+    return (
+        "allow_no_change" not in payload and "repository_change_detected" not in payload
+    )
+
+
 def _is_reparse_point(file_stat: os.stat_result) -> bool:
     attributes = getattr(file_stat, "st_file_attributes", 0)
     return bool(_REPARSE_POINT and attributes & _REPARSE_POINT)
@@ -501,7 +520,18 @@ class RepositoryStorage:
             active = ActiveSession.model_validate_json(content)
         except (ValidationError, ValueError) as error:
             raise ActiveSessionReadError("Active session is invalid.") from error
-        if calculate_active_sha256(active) != active.active_sha256:
+        hash_matches = calculate_active_sha256(active) == active.active_sha256
+        if (
+            not hash_matches
+            and _legacy_active_omits_allow_no_change(content)
+            and calculate_active_sha256(
+                active,
+                legacy_without_allow_no_change=True,
+            )
+            == active.active_sha256
+        ):
+            hash_matches = True
+        if not hash_matches:
             raise ActiveSessionReadError(
                 "Active session integrity hash does not match."
             )
@@ -962,6 +992,13 @@ class RepositoryStorage:
             receipt = ReceiptV1.model_validate(receipt.model_dump(mode="python"))
         except ValidationError as error:
             raise AtomicWriteError("Receipt model is invalid.") from error
+        if (
+            receipt.allow_no_change is None
+            or receipt.repository_change_detected is None
+        ):
+            raise AtomicWriteError(
+                "New receipts must record the repository-change decision."
+            )
         if calculate_receipt_sha256(receipt) != receipt.receipt_sha256:
             raise AtomicWriteError("Receipt integrity hash does not match.")
         self.verify_receipt_evidence(receipt)
@@ -1022,7 +1059,18 @@ class RepositoryStorage:
             raise ReceiptReadError("Receipt JSON is invalid.") from error
         if path.name != f"{receipt.run_id}.json":
             raise ReceiptReadError("Receipt filename and run ID do not agree.")
-        if calculate_receipt_sha256(receipt) != receipt.receipt_sha256:
+        hash_matches = calculate_receipt_sha256(receipt) == receipt.receipt_sha256
+        if (
+            not hash_matches
+            and _legacy_receipt_omits_change_requirement(content)
+            and calculate_receipt_sha256(
+                receipt,
+                legacy_without_change_requirement=True,
+            )
+            == receipt.receipt_sha256
+        ):
+            hash_matches = True
+        if not hash_matches:
             raise ReceiptReadError("Receipt integrity hash does not match.")
         try:
             self.verify_receipt_evidence(receipt)

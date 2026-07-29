@@ -194,15 +194,30 @@ def canonical_mapping_bytes(value: Mapping[str, object]) -> bytes:
     return canonical_json_bytes(dict(value))
 
 
-def calculate_active_sha256(active: ActiveSession) -> str:
-    """Hash canonical active-session JSON with its integrity field omitted."""
+def calculate_active_sha256(
+    active: ActiveSession,
+    *,
+    legacy_without_allow_no_change: bool = False,
+) -> str:
+    """Hash active JSON, optionally reproducing the pre-field legacy payload."""
     payload = active.model_dump(mode="json", exclude={"active_sha256"})
+    if legacy_without_allow_no_change:
+        request = payload.get("request")
+        if isinstance(request, dict):
+            request.pop("allow_no_change", None)
     return sha256_bytes(canonical_json_bytes(payload))
 
 
-def calculate_receipt_sha256(receipt: ReceiptV1) -> str:
-    """Hash canonical receipt JSON with ``receipt_sha256`` omitted."""
+def calculate_receipt_sha256(
+    receipt: ReceiptV1,
+    *,
+    legacy_without_change_requirement: bool = False,
+) -> str:
+    """Hash receipt JSON, optionally reproducing the pre-field legacy payload."""
     payload = receipt.model_dump(mode="json", exclude={"receipt_sha256"})
+    if legacy_without_change_requirement:
+        payload.pop("allow_no_change", None)
+        payload.pop("repository_change_detected", None)
     return sha256_bytes(canonical_json_bytes(payload))
 
 

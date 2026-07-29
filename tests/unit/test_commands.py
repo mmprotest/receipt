@@ -30,6 +30,7 @@ forbidden = [".github/**"]
 max_files = 8
 
 [integrity]
+allow_no_change = true
 tests_may_change = true
 ci_may_change = false
 dependencies_may_change = true
@@ -63,6 +64,7 @@ retained_run_warning = 5
             check_args=("one", "two words"),
             before="exit:7",
             timeout_seconds=2.5,
+            allow_no_change=False,
             allowed_paths=("cli/**",),
             max_files=3,
             tests_may_change=False,
@@ -79,6 +81,7 @@ retained_run_warning = 5
     assert request.command.timeout_seconds == 2.5
     assert request.before.exit_code == 7
     assert request.after.exit_code == 3
+    assert request.allow_no_change is False
     assert request.policies.allowed_paths == ("cli/**",)
     assert request.policies.forbidden_paths == (".github/**",)
     assert request.policies.max_files == 3
@@ -134,6 +137,7 @@ def test_safe_defaults_are_fail_then_pass_and_protected_integrity(
 
     assert request.before.kind is ExpectationKind.FAIL
     assert request.after.kind is ExpectationKind.PASS
+    assert request.allow_no_change is False
     assert request.command.timeout_seconds == 120
     assert request.policies.tests_may_change is False
     assert request.policies.ci_may_change is False
@@ -211,6 +215,55 @@ def test_check_arg_without_cli_check_is_rejected(tmp_path: Path) -> None:
             tmp_path,
             StartOptions(check_args=("unexpected",)),
         )
+
+
+def test_delimiter_command_overrides_configured_command(tmp_path: Path) -> None:
+    (tmp_path / ".receipt.toml").write_text(
+        """
+claim = "Configured"
+
+[[checks]]
+name = "configured command"
+command = ["must-not-run"]
+""".strip(),
+        encoding="utf-8",
+    )
+
+    request = resolve_start_request(
+        tmp_path,
+        StartOptions(command_argv=("python", "-c", "pass")),
+    )
+
+    assert request.command.argv == ("python", "-c", "pass")
+    assert request.command.name is None
+
+
+@pytest.mark.parametrize(
+    "options",
+    (
+        StartOptions(
+            claim="Claim",
+            check="direct",
+            command_argv=("python",),
+        ),
+        StartOptions(
+            claim="Claim",
+            shell_check="echo shell",
+            command_argv=("python",),
+        ),
+        StartOptions(
+            claim="Claim",
+            check_args=("arg",),
+            command_argv=("python",),
+        ),
+    ),
+)
+def test_delimiter_command_conflicts_with_other_cli_command_forms(
+    tmp_path: Path,
+    options: StartOptions,
+) -> None:
+    with pytest.raises(CommandConfigurationError, match="after --"):
+        resolve_start_request(tmp_path, options)
 
 
 def test_shell_and_argv_modes_are_mutually_exclusive(tmp_path: Path) -> None:

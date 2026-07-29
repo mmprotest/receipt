@@ -1226,6 +1226,18 @@
   "additionalProperties": false,
   "description": "Versioned final receipt envelope.\n\n``receipt_sha256`` is defined over canonical JSON with that field omitted.",
   "properties": {
+    "allow_no_change": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Allow No Change"
+    },
     "baseline": {
       "$ref": "#/$defs/BaselineEvidence"
     },
@@ -1253,6 +1265,18 @@
       "pattern": "^[0-9a-f]{64}$",
       "title": "Receipt Sha256",
       "type": "string"
+    },
+    "repository_change_detected": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Repository Change Detected"
     },
     "repository_root": {
       "const": ".",

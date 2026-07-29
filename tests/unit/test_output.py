@@ -46,7 +46,9 @@ def sample_output_envelopes() -> dict[str, CliOutputEnvelope]:
             claim="Fix deterministic receipt hashing",
             baseline_result="EXIT 7",
             baseline_fingerprint_sha256="5" * 64,
+            allow_no_change=False,
             evidence_directory=".receipt/evidence/20260729-120000-deadbeef/",
+            next_action="Run `receipt verify` after making the repository change.",
         ),
         notices=(".receipt/ is not ignored.",),
     )
@@ -60,6 +62,8 @@ def sample_output_envelopes() -> dict[str, CliOutputEnvelope]:
             verification_result="EXIT 0",
             receipt_path=f".receipt/runs/{receipt.run_id}.json",
             receipt_sha256=receipt.receipt_sha256,
+            allow_no_change=False,
+            repository_change_detected=True,
             files_changed=0,
             lines_added=0,
             lines_deleted=0,

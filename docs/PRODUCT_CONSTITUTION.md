@@ -25,11 +25,13 @@ For v0.1, Receipt may establish only that:
 2. the same declared check produced the expected post-change result;
 3. both executions and their evidence are associated with recorded repository
    states;
-4. the verified state includes the base commit plus staged, unstaged, and untracked
+4. the verified state differs from the captured baseline state, or the receipt
+   explicitly records that an unchanged verification was allowed;
+5. the verified state includes the base commit plus staged, unstaged, and untracked
    changes;
-5. the changed-file manifest complied, or did not comply, with declared
+6. the changed-file manifest complied, or did not comply, with declared
    deterministic boundaries; and
-6. the current tree either matches the verified fingerprint or makes the receipt
+7. the current tree either matches the verified fingerprint or makes the receipt
    stale.
 
 Receipt must use concrete language such as "the declared check passed" and must not
@@ -51,6 +53,9 @@ inflate that result into a broader claim.
 - Required evidence that cannot be obtained is an error, never an implicit pass.
 - User commands are preserved exactly. Receipt does not silently rewrite commands
   or suppress policy violations.
+- Verification requires a baseline-to-verification fingerprint change by default.
+  An intentional exception must be configured at `start` and recorded in the
+  active session and final receipt.
 - A final receipt must be written atomically and must never appear valid after a
   partial write.
 
@@ -58,9 +63,10 @@ inflate that result into a broader claim.
 
 The only public verdicts are:
 
-- `PASS`: all required evidence exists and matches the declared expectations and
-  policies.
-- `FAIL`: captured evidence contradicts a declared expectation or policy.
+- `PASS`: all required evidence exists, the repository-change requirement or its
+  explicit override is satisfied, and declared expectations and policies match.
+- `FAIL`: captured evidence shows no required repository change or contradicts a
+  declared expectation or policy.
 - `STALE`: the current state no longer matches the state bound to a receipt.
 - `ERROR`: required evidence is missing, invalid, unsafe to access, or could not be
   obtained.

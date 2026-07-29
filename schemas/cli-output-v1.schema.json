@@ -581,6 +581,7 @@
         "command-timeout",
         "cancellation",
         "baseline-mismatch",
+        "no-repository-change",
         "after-mismatch",
         "policy-failure",
         "stale",
@@ -1261,6 +1262,18 @@
       "additionalProperties": false,
       "description": "Versioned final receipt envelope.\n\n``receipt_sha256`` is defined over canonical JSON with that field omitted.",
       "properties": {
+        "allow_no_change": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Allow No Change"
+        },
         "baseline": {
           "$ref": "#/$defs/BaselineEvidence"
         },
@@ -1288,6 +1301,18 @@
           "pattern": "^[0-9a-f]{64}$",
           "title": "Receipt Sha256",
           "type": "string"
+        },
+        "repository_change_detected": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repository Change Detected"
         },
         "repository_root": {
           "const": ".",
@@ -1464,6 +1489,10 @@
           "title": "Active Path",
           "type": "string"
         },
+        "allow_no_change": {
+          "title": "Allow No Change",
+          "type": "boolean"
+        },
         "baseline_fingerprint_sha256": {
           "pattern": "^[0-9a-f]{64}$",
           "title": "Baseline Fingerprint Sha256",
@@ -1488,8 +1517,8 @@
           "type": "string"
         },
         "next_action": {
-          "const": "Run `receipt verify` after making the change.",
-          "default": "Run `receipt verify` after making the change.",
+          "maxLength": 4096,
+          "minLength": 1,
           "title": "Next Action",
           "type": "string"
         },
@@ -1503,7 +1532,9 @@
         "claim",
         "baseline_result",
         "baseline_fingerprint_sha256",
-        "evidence_directory"
+        "allow_no_change",
+        "evidence_directory",
+        "next_action"
       ],
       "title": "StartOutputData",
       "type": "object"
@@ -1568,6 +1599,10 @@
       "additionalProperties": false,
       "description": "Published immutable-receipt payload.",
       "properties": {
+        "allow_no_change": {
+          "title": "Allow No Change",
+          "type": "boolean"
+        },
         "files_changed": {
           "minimum": 0,
           "title": "Files Changed",
@@ -1612,6 +1647,10 @@
           "title": "Receipt Sha256",
           "type": "string"
         },
+        "repository_change_detected": {
+          "title": "Repository Change Detected",
+          "type": "boolean"
+        },
         "run_id": {
           "title": "Run Id",
           "type": "string"
@@ -1636,6 +1675,8 @@
         "verification_result",
         "receipt_path",
         "receipt_sha256",
+        "allow_no_change",
+        "repository_change_detected",
         "files_changed",
         "lines_added",
         "lines_deleted",

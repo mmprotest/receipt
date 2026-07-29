@@ -15,12 +15,11 @@ The exact lifecycle is:
 ```console
 receipt start \
   --claim "Fix behavior without weakening its test" \
-  --check python \
-  --check-arg=tests/test_behavior.py \
   --before fail \
   --after pass \
   --tests-may-change \
-  --yes
+  --yes \
+  -- python -B tests/test_auth.py
 
 python -B apply_change.py
 receipt verify --yes
@@ -36,4 +35,3 @@ though the stored command exits 0.
 contains the exact stable finding ID and repository-relative test path. Receipt
 uses a conservative text heuristic; it does not claim to understand intent or
 catch every possible test weakening.
-

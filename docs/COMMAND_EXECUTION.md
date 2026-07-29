@@ -14,6 +14,7 @@ One resolved `StartRequest` contains:
 - the exact claim;
 - one `CommandSpec`;
 - `before` and `after` expectations; and
+- the resolved `allow_no_change` decision; and
 - the scope and integrity settings that later verification will evaluate.
 
 Values are resolved in this order:
@@ -22,13 +23,13 @@ Values are resolved in this order:
 2. `.receipt.toml`; and
 3. safe defaults.
 
-The safe defaults are `before = "fail"`, `after = "pass"`, a 120-second timeout,
-protected tests/CI/dependency settings, deletion/skip/assertion blocking, and
-non-blocking timeout/retry warnings. A claim and command are always required;
-Receipt never infers either from repository contents. Configuration is strict,
-UTF-8, bounded to 256 KiB, and must be a regular file rather than a symlink,
-junction, or other reparse point. Version 0.1 rejects more than one configured
-check.
+The safe defaults are `before = "fail"`, `after = "pass"`, a required repository
+change (`allow_no_change = false`), a 120-second timeout, protected
+tests/CI/dependency settings, deletion/skip/assertion blocking, and non-blocking
+timeout/retry warnings. A claim and command are always required; Receipt never
+infers either from repository contents. Configuration is strict, UTF-8, bounded to
+256 KiB, and must be a regular file rather than a symlink, junction, or other
+reparse point. Version 0.1 rejects more than one configured check.
 
 ## Exact preview and approval
 
@@ -49,15 +50,31 @@ Direct argument-vector mode is the default:
 ```console
 receipt start \
   --claim "Fix auth" \
+  --before fail \
+  --after pass \
+  -- pytest tests/test_auth.py
+```
+
+Typer's variadic command argument collects the tokens after `--` without manually
+parsing `sys.argv`. Each token becomes exactly one element in `argv`, in the order
+supplied. Receipt options before the delimiter retain normal strict parsing, so an
+unknown option still fails. Direct mode invokes `subprocess.Popen` with
+`shell=False`; shell metacharacters in an argument remain literal data.
+
+The earlier interface remains compatible:
+
+```console
+receipt start \
+  --claim "Fix auth" \
   --check pytest \
   --check-arg tests/test_auth.py \
   --before fail \
   --after pass
 ```
 
-Each `--check-arg` becomes exactly one element in `argv`, in the order supplied.
-Direct mode invokes `subprocess.Popen` with `shell=False`; shell metacharacters in
-an argument remain literal data.
+Each repeated `--check-arg` is one exact `argv` element. The delimiter form,
+`--check`/`--check-arg`, and `--shell-check` cannot be combined. A CLI command
+overrides `[[checks]].command` from `.receipt.toml`.
 
 Shell syntax is accepted only through the mutually exclusive `--shell-check` flag:
 
@@ -196,9 +213,15 @@ requires a fresh confirmation even when `start` was previously approved.
 Git state and the canonical change manifest are captured before execution and
 captured again afterward. A persistent state change caused by the check retains
 diagnostic evidence but prevents final receipt publication. Stable executions
-produce `PASS` only when the stored `after` expectation and implemented policies
-pass; mismatches produce `FAIL`, while timeout, cancellation, launch failure, or
-invalid evidence produces `ERROR`.
+compare the pre-execution verification fingerprint with the baseline fingerprint
+captured by `start`. Equality produces `FAIL` unless the active session records
+`allow_no_change = true`. The command still runs and all configured expectations
+and policies still apply, so the final receipt records the complete result.
+
+`PASS` requires a detected repository change or stored no-change override, the
+stored `after` expectation, and all implemented policies. Mismatches produce
+`FAIL`, while timeout, cancellation, launch failure, or invalid evidence produces
+`ERROR`.
 
 Milestone 4 evaluates the canonical patch and changed-file manifest before command
 execution and binds all results into the final receipt. A check still runs even

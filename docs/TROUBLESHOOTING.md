@@ -39,19 +39,21 @@ Prefer direct argv mode:
 ```powershell
 receipt start `
   --claim "Fix auth" `
-  --check pytest `
-  --check-arg "tests/test_auth.py::test_expired token" `
   --before fail `
-  --after pass
+  --after pass `
+  -- pytest "tests/test_auth.py::test_expired token"
 ```
 
-Each `--check-arg` is one exact argument. For values beginning with `-`, the
-`--check-arg=<value>` form avoids CLI ambiguity:
+Everything after `--` is preserved as exact non-shell arguments. The delimiter is
+especially useful for values beginning with `-`:
 
 ```powershell
-receipt start --claim "Check" --check python --check-arg=-c `
-  --check-arg="raise SystemExit(0)" --before pass
+receipt start --claim "Check" --before pass -- `
+  python -c "raise SystemExit(0)"
 ```
+
+The compatible `--check` plus repeated `--check-arg=<value>` form remains
+available. Do not combine either direct form with `--shell-check`.
 
 `--shell-check` is explicit and dangerous. On Windows it uses trusted `cmd.exe`,
 not the parent PowerShell process; on Linux/macOS it uses `/bin/sh`. To execute
@@ -74,9 +76,14 @@ separate process group.
 
 ## FAIL versus ERROR
 
-`baseline-mismatch`, `after-mismatch`, and `policy-failure` are evidence-backed
-expected failures. They normally exit 1. Timeout, cancellation, corruption,
-unsupported state, and internal failure exit 2.
+`baseline-mismatch`, `no-repository-change`, `after-mismatch`, and
+`policy-failure` are evidence-backed expected failures. They normally exit 1.
+Timeout, cancellation, corruption, unsupported state, and internal failure exit 2.
+
+`no-repository-change` means the verification fingerprint exactly matched the
+baseline captured by `receipt start`. Make the intended repository change, or
+replace the active session with `receipt start --replace --allow-no-change ...`
+only when unchanged verification is intentional.
 
 A passing check can still produce `policy-failure`. Review the exact integrity
 finding; Receipt does not silently ignore it and does not claim semantic

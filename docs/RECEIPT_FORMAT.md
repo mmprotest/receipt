@@ -11,14 +11,18 @@ checked in at `schemas/active-v1.schema.json` and
 
 `active-v1` is published only when the baseline meets its declared expectation and
 the repository fingerprint is unchanged across execution. It records the exact
-claim, command/mode, before/after expectations, timeout, resolved policies and
-resource limits, baseline Git state/fingerprint, command execution, and separate
-output evidence.
+claim, command/mode, before/after expectations, timeout, resolved
+`allow_no_change` decision, policies and resource limits, baseline Git
+state/fingerprint, command execution, and separate output evidence.
 
 `active_sha256` hashes canonical JSON with that field omitted. Loading active state
 validates the model, hash, exact run-scoped paths, and baseline output content before
 verification can run. Storage additionally requires the exact two-file baseline
 evidence manifest.
+
+An active session created before `allow_no_change` existed may omit that field.
+Receipt verifies its historical hash over the historical field set, loads
+`allow_no_change = false` as the secure default, and does not rewrite the file.
 
 An active session is mutable only through an explicit successful
 `receipt start --replace`. `receipt verify` never edits it, so it remains the stable
@@ -40,8 +44,10 @@ and environment values. See [Git state and fingerprinting](GIT_STATE.md).
 ## Final receipt
 
 `receipt-v1` is one immutable verification result with self-contained baseline,
-change, verification, policies, evidence, verdict, and final hash. Every final
-verification gets a new run ID linked to its originating active `session_id`.
+change, verification, policies, evidence, verdict, and final hash. It records
+`allow_no_change` and `repository_change_detected` so a consumer can distinguish a
+real state transition from an explicitly allowed unchanged verification. Every
+final verification gets a new run ID linked to its originating active `session_id`.
 
 The stored verdict is `PASS`, `FAIL`, or `ERROR`. `STALE` is derived later and is
 never written into the original receipt. See [Receipt v1 schema](RECEIPT_SCHEMA.md)
@@ -96,6 +102,7 @@ forbidden = [".github/**"]
 max_files = 5
 
 [integrity]
+allow_no_change = false
 tests_may_change = false
 ci_may_change = false
 dependencies_may_change = false
@@ -117,3 +124,7 @@ deletions, new skip/xfail markers, possible assertion removals, and timeout/retr
 increases. Classifier lists replace the built-in generic defaults when supplied.
 Timeout/retry increases are warnings unless configured as blocking. Full rule
 semantics and limitations are documented in [Deterministic policies](POLICIES.md).
+
+`allow_no_change = false` is the safe default. The CLI equivalents are
+`--allow-no-change` and `--require-change`; an explicit CLI value overrides this
+table.

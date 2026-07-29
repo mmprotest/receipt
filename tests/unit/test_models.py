@@ -24,6 +24,8 @@ def test_schema_version_is_explicit() -> None:
     assert version_schema["const"] == SCHEMA_VERSION
     assert schema["additionalProperties"] is False
     assert schema["properties"]["verdict"]["enum"] == ["PASS", "FAIL", "ERROR"]
+    assert "allow_no_change" in schema["properties"]
+    assert "repository_change_detected" in schema["properties"]
 
 
 def test_checked_in_schema_matches_pydantic_model() -> None:
@@ -38,6 +40,8 @@ def test_active_schema_version_is_explicit() -> None:
     version_schema = schema["properties"]["schema_version"]
     assert version_schema["const"] == ACTIVE_SCHEMA_VERSION
     assert schema["additionalProperties"] is False
+    request = schema["$defs"]["StartRequest"]
+    assert request["properties"]["allow_no_change"]["default"] is False
 
 
 def test_checked_in_active_schema_matches_pydantic_model() -> None:

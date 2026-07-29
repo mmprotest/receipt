@@ -62,6 +62,7 @@ forbidden = []
 # max_files has no default
 
 [integrity]
+allow_no_change = false
 tests_may_change = false
 ci_may_change = false
 dependencies_may_change = false
@@ -92,6 +93,10 @@ Corresponding `receipt start` flags are:
 
 The timeout/retry `block_*` flags choose severity. Detection still runs when they
 are false and emits non-blocking warnings.
+
+`allow_no_change` shares the `[integrity]` table but is a deterministic
+baseline-to-verification fingerprint rule, not a text heuristic. It defaults to
+false and is controlled by `--allow-no-change` / `--require-change`.
 
 ## File classification
 

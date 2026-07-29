@@ -174,6 +174,12 @@ def render_start_preview(console: Console, request: StartRequest) -> None:
     console.print(Text(f"  Timeout: {request.command.timeout_seconds:g} seconds"))
     console.print(Text(f"  Expected before: {request.before.describe()}"))
     console.print(Text(f"  Expected after: {request.after.describe()}"))
+    console.print(
+        Text(
+            "  Repository change required: "
+            + ("NO (--allow-no-change)" if request.allow_no_change else "YES")
+        )
+    )
     console.print(Text("  Sandboxed: NO"))
 
 
@@ -181,6 +187,8 @@ def render_verification_preview(
     console: Console,
     command: CommandSpec,
     expectation: CommandExpectation,
+    *,
+    allow_no_change: bool,
 ) -> None:
     """Display the exact stored command before verification execution."""
     render_heading(console, "Stored check to run")
@@ -207,6 +215,12 @@ def render_verification_preview(
     console.print(Text("  Working directory: ."))
     console.print(Text(f"  Timeout: {command.timeout_seconds:g} seconds"))
     console.print(Text(f"  Expected after: {expectation.describe()}"))
+    console.print(
+        Text(
+            "  Repository change required: "
+            + ("NO (stored override)" if allow_no_change else "YES")
+        )
+    )
     console.print(Text("  Command source: stored active session"))
     console.print(Text("  Sandboxed: NO"))
 
